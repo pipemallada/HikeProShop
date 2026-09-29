@@ -1,0 +1,976 @@
+/* ============================================================
+   HikeShop - Hoja de estilos principal
+   Paleta: blanco + cafe (tonos tierra)
+   Estilo: tarjetas solidas tipo "papel", fondo punteado como un
+   mapa, titulos en Oswald y textos en Nunito Sans
+   ============================================================ */
+
+/* Fuentes: Oswald para titulos y Nunito Sans para el texto */
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap");
+
+:root {
+    --hike-cafe: #7b4a26;
+    --hike-cafe-oscuro: #4a2c17;
+    --hike-arena: #c49a6c;
+    --hike-crema: #f6efe6;
+    --hike-blanco: #ffffff;
+    --hike-texto: #3d2a1c;
+    --hike-noche: #2e1c0f;
+    --hike-tinte: rgba(196, 154, 108, 0.16);
+    --hike-borde: rgba(196, 154, 108, 0.4);
+    --hike-fondo-foto: #fbf7f2;
+
+    /* Sombras en dos capas: una corta y una difusa */
+    --hike-sombra: 0 2px 4px rgba(74, 44, 23, 0.05), 0 8px 20px rgba(74, 44, 23, 0.08);
+    --hike-sombra-alta: 0 4px 8px rgba(74, 44, 23, 0.08), 0 18px 38px rgba(74, 44, 23, 0.16);
+
+    --hike-radio: 14px;
+    /* Todas las transiciones usan la misma curva de salida suave */
+    --hike-curva: cubic-bezier(0.22, 1, 0.36, 1);
+    --hike-tiempo: 0.35s;
+
+    --hike-fuente-titulos: "Oswald", "Arial Narrow", sans-serif;
+    --hike-fuente-texto: "Nunito Sans", "Segoe UI", Arial, sans-serif;
+
+    /* Los enlaces de Bootstrap (y .btn-link) toman el cafe de la marca */
+    --bs-link-color: #7b4a26;
+    --bs-link-color-rgb: 123, 74, 38;
+    --bs-link-hover-color: #4a2c17;
+    --bs-link-hover-color-rgb: 74, 44, 23;
+}
+
+/* Las clases d-flex de Bootstrap usan !important y le ganan al atributo
+   hidden, asi que lo reforzamos para poder esconder filas con JavaScript */
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scrollbar-color: var(--hike-arena) var(--hike-crema);
+}
+
+body {
+    background-color: #faf6f0;
+    /* Puntos suaves, como la grilla de un mapa */
+    background-image: radial-gradient(rgba(196, 154, 108, 0.25) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--hike-texto);
+    font-family: var(--hike-fuente-texto);
+    line-height: 1.6;
+}
+
+::selection {
+    background-color: var(--hike-cafe);
+    color: var(--hike-blanco);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--hike-fuente-titulos);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--hike-cafe-oscuro);
+}
+
+a {
+    transition: color var(--hike-tiempo) var(--hike-curva);
+}
+
+/* El contenido entra con un fundido suave al cargar la pagina */
+main {
+    animation: aparecer 0.6s var(--hike-curva) both;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* --- NAVBAR --- */
+/* El encabezado queda fijo arriba al hacer scroll */
+body > header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.nav-hike {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--hike-borde);
+    box-shadow: 0 4px 18px rgba(74, 44, 23, 0.08);
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 24px;
+}
+
+.nav-hike .navbar-brand {
+    color: var(--hike-cafe-oscuro) !important;
+    font-family: var(--hike-fuente-titulos);
+    font-weight: 700;
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.nav-hike .navbar-brand .bi {
+    color: var(--hike-cafe);
+    display: inline-block;
+    transition: transform 0.7s var(--hike-curva);
+}
+
+/* La brujula del logo gira al pasar el mouse */
+.nav-hike .navbar-brand:hover .bi {
+    transform: rotate(-45deg);
+}
+
+.nav-hike .nav-link {
+    position: relative;
+    color: var(--hike-texto) !important;
+    font-weight: 700;
+    transition: color var(--hike-tiempo) var(--hike-curva);
+}
+
+/* Subrayado que se dibuja de izquierda a derecha */
+.nav-hike .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 32px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--hike-cafe);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--hike-tiempo) var(--hike-curva);
+}
+
+@media (min-width: 992px) {
+    .nav-hike .nav-link::after {
+        left: 0.5rem;
+        right: 0.5rem;
+        width: auto;
+    }
+}
+
+.nav-hike .nav-link:hover,
+.nav-hike .nav-link.active {
+    color: var(--hike-cafe) !important;
+}
+
+.nav-hike .nav-link:hover::after,
+.nav-hike .nav-link.active::after {
+    transform: scaleX(1);
+}
+
+/* Iconos de carrito y cuenta (los botones Panel/Salir se excluyen) */
+.nav-hike .icon-links a:not(.btn) {
+    display: inline-block;
+    color: var(--hike-texto) !important;
+    transition: color var(--hike-tiempo) var(--hike-curva),
+        transform var(--hike-tiempo) var(--hike-curva);
+}
+
+.nav-hike .icon-links a:not(.btn):hover {
+    color: var(--hike-cafe) !important;
+    transform: scale(1.15);
+}
+
+.nav-hike .form-control {
+    background-color: var(--hike-fondo-foto);
+    border: 1px solid var(--hike-borde);
+}
+
+/* --- BOTONES --- */
+/* Se usan las variables de Bootstrap para que hover, active y focus
+   queden todos con los colores de la marca */
+.btn-hike,
+.btn-hike-claro,
+.btn-portada {
+    --bs-btn-border-width: 2px;
+    --bs-btn-focus-box-shadow: 0 0 0 0.25rem rgba(123, 74, 38, 0.3);
+    border-radius: 50rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    transition: background-color var(--hike-tiempo) var(--hike-curva),
+        background-size var(--hike-tiempo) var(--hike-curva),
+        color var(--hike-tiempo) var(--hike-curva),
+        border-color var(--hike-tiempo) var(--hike-curva),
+        box-shadow var(--hike-tiempo) var(--hike-curva),
+        transform var(--hike-tiempo) var(--hike-curva);
+}
+
+/* Boton principal: se oscurece, se eleva y proyecta sombra */
+.btn-hike {
+    --bs-btn-color: var(--hike-blanco);
+    --bs-btn-bg: var(--hike-cafe);
+    --bs-btn-border-color: var(--hike-cafe);
+    --bs-btn-hover-color: var(--hike-blanco);
+    --bs-btn-hover-bg: var(--hike-cafe-oscuro);
+    --bs-btn-hover-border-color: var(--hike-cafe-oscuro);
+    --bs-btn-active-color: var(--hike-blanco);
+    --bs-btn-active-bg: var(--hike-cafe-oscuro);
+    --bs-btn-active-border-color: var(--hike-cafe-oscuro);
+    box-shadow: 0 4px 12px rgba(123, 74, 38, 0.22);
+}
+
+.btn-hike:hover,
+.btn-hike:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(74, 44, 23, 0.3);
+}
+
+/* Boton secundario: el cafe "barre" el boton de izquierda a derecha */
+.btn-hike-claro {
+    --bs-btn-color: var(--hike-cafe-oscuro);
+    --bs-btn-bg: var(--hike-blanco);
+    --bs-btn-border-color: var(--hike-arena);
+    --bs-btn-hover-color: var(--hike-blanco);
+    --bs-btn-hover-bg: var(--hike-blanco);
+    --bs-btn-hover-border-color: var(--hike-cafe);
+    --bs-btn-active-color: var(--hike-blanco);
+    --bs-btn-active-bg: var(--hike-cafe-oscuro);
+    --bs-btn-active-border-color: var(--hike-cafe-oscuro);
+    background-image: linear-gradient(var(--hike-cafe), var(--hike-cafe));
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 0% 100%;
+}
+
+.btn-hike-claro:hover,
+.btn-hike-claro:focus-visible,
+.btn-hike-claro:active {
+    background-size: 100% 100%;
+}
+
+/* Al hacer clic los botones se "hunden" un poco */
+.btn-hike:active,
+.btn-hike-claro:active,
+.btn-portada:active {
+    transform: scale(0.96);
+    box-shadow: none;
+}
+
+/* Los botones rojos de Bootstrap (eliminar, vaciar) toman la misma forma */
+.btn-outline-danger {
+    border-radius: 50rem;
+}
+
+/* Dentro de un input-group el boton sigue la forma del campo */
+.input-group .btn {
+    border-radius: 10px;
+}
+
+/* --- CAJAS (ahora solidas, tipo papel) --- */
+.caja-vidrio {
+    background-color: var(--hike-blanco);
+    border: 1px solid var(--hike-borde);
+    border-radius: var(--hike-radio);
+    box-shadow: var(--hike-sombra);
+}
+
+/* Subtitulos dentro de las cajas con una marca a la izquierda */
+.caja-vidrio h2 {
+    border-left: 4px solid var(--hike-arena);
+    padding-left: 12px;
+}
+
+/* Iconos grandes sueltos (beneficios, avisos) en cafe */
+.caja-vidrio .bi.fs-1 {
+    color: var(--hike-cafe);
+}
+
+.titulo-seccion {
+    color: var(--hike-cafe-oscuro);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 32px;
+}
+
+/* Pequena linea decorativa bajo los titulos de seccion */
+.titulo-seccion::after {
+    content: "";
+    display: block;
+    width: 56px;
+    height: 3px;
+    margin: 12px auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--hike-arena), var(--hike-cafe));
+}
+
+/* --- TARJETAS DE PRODUCTO --- */
+.card-producto {
+    background-color: var(--hike-blanco);
+    border: 1px solid var(--hike-borde);
+    border-radius: var(--hike-radio);
+    box-shadow: var(--hike-sombra);
+    overflow: hidden;
+    transition: box-shadow var(--hike-tiempo) var(--hike-curva),
+        border-color var(--hike-tiempo) var(--hike-curva);
+}
+
+/* En vez de saltar, la tarjeta gana sombra y la foto hace zoom */
+.card-producto:hover {
+    border-color: var(--hike-arena);
+    box-shadow: var(--hike-sombra-alta);
+}
+
+.card-producto .card-body {
+    padding: 14px 16px 16px;
+}
+
+/* Contenedor de la imagen del producto */
+.caja-imagen {
+    height: 200px;
+    padding: 16px;
+    background-color: var(--hike-fondo-foto);
+    border-bottom: 1px solid var(--hike-borde);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.caja-imagen img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    transition: transform 0.6s var(--hike-curva);
+}
+
+.card-producto:hover .caja-imagen img {
+    transform: scale(1.07);
+}
+
+.precio-producto {
+    color: var(--hike-cafe);
+    font-family: var(--hike-fuente-titulos);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.badge-hike,
+.badge-tipo {
+    border-radius: 50rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.45em 0.85em;
+}
+
+.badge-hike {
+    background-color: var(--hike-cafe);
+    color: var(--hike-blanco);
+}
+
+.badge-tipo {
+    background-color: var(--hike-tinte);
+    color: var(--hike-cafe-oscuro);
+}
+
+/* --- CARRUSEL Y PORTADAS --- */
+.portada-hike {
+    position: relative;
+    overflow: hidden;
+    min-height: 440px;
+    background-color: var(--hike-noche);
+    background-image: linear-gradient(135deg, var(--hike-noche) 0%, var(--hike-cafe-oscuro) 100%);
+    color: #ffffff;
+}
+
+/* Capa oscura a la izquierda para que el texto se lea sobre la foto */
+.portada-hike::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(46, 28, 15, 0.85) 0%, rgba(46, 28, 15, 0.2) 75%);
+}
+
+/* La foto hace un zoom lento mientras la diapositiva esta activa */
+.fondo-portada {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.6;
+    filter: blur(2px);
+    transform: scale(1.05);
+    transition: transform 7s linear;
+}
+
+.carousel-item.active .fondo-portada {
+    transform: scale(1.15);
+}
+
+/* El texto se dibuja por encima de la foto y de la capa oscura */
+.contenido-portada {
+    position: relative;
+    z-index: 2;
+}
+
+/* Cada elemento del texto sube en cascada al cambiar de diapositiva */
+.carousel-item.active .contenido-portada > * {
+    animation: subir 0.8s var(--hike-curva) both;
+}
+
+.carousel-item.active .contenido-portada > :nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.carousel-item.active .contenido-portada > :nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+.carousel-item.active .contenido-portada > :nth-child(4) {
+    animation-delay: 0.3s;
+}
+
+@keyframes subir {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.portada-hike h1 {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.portada-hike h1,
+.portada-hike p,
+.portada-hike .bi {
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Boton blanco que se vuelve transparente con borde al pasar el mouse */
+.btn-portada {
+    --bs-btn-color: var(--hike-cafe-oscuro);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #ffffff;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-hover-border-color: #ffffff;
+    --bs-btn-active-color: var(--hike-cafe-oscuro);
+    --bs-btn-active-bg: var(--hike-crema);
+    --bs-btn-active-border-color: var(--hike-crema);
+    padding: 0.6rem 1.5rem;
+}
+
+/* Flecha que avanza al pasar el mouse */
+.btn-portada::after {
+    content: "\f138";
+    font-family: "bootstrap-icons";
+    display: inline-block;
+    vertical-align: -0.125em;
+    margin-left: 0.5rem;
+    transition: transform var(--hike-tiempo) var(--hike-curva);
+}
+
+.btn-portada:hover::after {
+    transform: translateX(5px);
+}
+
+/* Indicadores del carrusel: puntos que se alargan al estar activos */
+#carruselHero .carousel-indicators [data-bs-target] {
+    width: 10px;
+    height: 10px;
+    border: 0;
+    border-radius: 50rem;
+    margin: 0 5px;
+    opacity: 0.5;
+    transition: width var(--hike-tiempo) var(--hike-curva),
+        opacity var(--hike-tiempo) var(--hike-curva);
+}
+
+#carruselHero .carousel-indicators .active {
+    width: 30px;
+    opacity: 1;
+}
+
+/* Flechas del carrusel dentro de un circulo translucido */
+#carruselHero .carousel-control-prev-icon,
+#carruselHero .carousel-control-next-icon {
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.12);
+    background-size: 45%;
+    transition: background-color var(--hike-tiempo) var(--hike-curva);
+}
+
+#carruselHero .carousel-control-prev:hover .carousel-control-prev-icon,
+#carruselHero .carousel-control-next:hover .carousel-control-next-icon {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Las dos flechas van juntas abajo a la derecha, lejos del texto */
+#carruselHero .carousel-control-prev,
+#carruselHero .carousel-control-next {
+    z-index: 3;
+    top: auto;
+    bottom: 18px;
+    width: auto;
+    opacity: 0.85;
+}
+
+#carruselHero .carousel-control-prev {
+    left: auto;
+    right: 76px;
+}
+
+#carruselHero .carousel-control-next {
+    right: 24px;
+}
+
+#carruselHero .carousel-control-prev:hover,
+#carruselHero .carousel-control-next:hover {
+    opacity: 1;
+}
+
+#carruselHero .carousel-indicators {
+    z-index: 3;
+}
+
+/* --- TARJETAS DE CATEGORIA --- */
+.card-categoria {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--hike-blanco);
+    border: 1px solid var(--hike-borde);
+    border-radius: var(--hike-radio);
+    box-shadow: var(--hike-sombra);
+    text-align: center;
+    padding: 32px 18px;
+    height: 100%;
+    transition: box-shadow var(--hike-tiempo) var(--hike-curva),
+        border-color var(--hike-tiempo) var(--hike-curva);
+}
+
+/* Linea inferior que crece al pasar el mouse */
+.card-categoria::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--hike-arena), var(--hike-cafe));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--hike-curva);
+}
+
+.card-categoria:hover {
+    border-color: var(--hike-arena);
+    box-shadow: var(--hike-sombra-alta);
+}
+
+.card-categoria:hover::after {
+    transform: scaleX(1);
+}
+
+/* El icono va dentro de un circulo que se rellena de cafe */
+.card-categoria .bi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    font-size: 2.4rem;
+    color: var(--hike-cafe);
+    background-color: var(--hike-tinte);
+    transition: background-color var(--hike-tiempo) var(--hike-curva),
+        color var(--hike-tiempo) var(--hike-curva),
+        transform 0.45s var(--hike-curva);
+}
+
+.card-categoria:hover .bi {
+    background-color: var(--hike-cafe);
+    color: var(--hike-blanco);
+    transform: rotate(-8deg) scale(1.06);
+}
+
+.card-categoria h3 {
+    color: var(--hike-cafe-oscuro);
+    margin-top: 16px;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.card-categoria p {
+    color: var(--hike-texto);
+}
+
+/* --- FORMULARIOS --- */
+.form-control,
+.form-select {
+    border-radius: 10px;
+    transition: border-color var(--hike-tiempo) var(--hike-curva),
+        box-shadow var(--hike-tiempo) var(--hike-curva),
+        background-color var(--hike-tiempo) var(--hike-curva);
+}
+
+/* Foco de campos y casillas en cafe (Bootstrap lo deja azul) */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    background-color: var(--hike-blanco);
+    border-color: var(--hike-arena);
+    box-shadow: 0 0 0 0.2rem rgba(123, 74, 38, 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--hike-cafe);
+    border-color: var(--hike-cafe);
+}
+
+/* --- FILTROS --- */
+.barra-filtros {
+    background-color: var(--hike-blanco);
+    border: 1px solid var(--hike-borde);
+    border-left: 5px solid var(--hike-cafe);
+    border-radius: var(--hike-radio);
+    box-shadow: var(--hike-sombra);
+    padding: 20px 22px;
+    margin-bottom: 28px;
+}
+
+.barra-filtros .form-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hike-cafe);
+}
+
+.barra-filtros .form-select,
+.barra-filtros .form-control {
+    background-color: var(--hike-fondo-foto);
+    border: 1px solid var(--hike-borde);
+}
+
+/* --- TABLA DEL CARRITO (tambien la usan los listados del admin) --- */
+.tabla-carrito {
+    background-color: var(--hike-blanco);
+    border: 1px solid var(--hike-borde);
+    border-radius: var(--hike-radio);
+    box-shadow: var(--hike-sombra);
+    padding: 18px;
+}
+
+.tabla-carrito .table {
+    --bs-table-bg: transparent;
+    color: var(--hike-texto);
+}
+
+.tabla-carrito thead th {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hike-cafe);
+    border-bottom: 2px solid var(--hike-arena);
+}
+
+/* La ultima columna (acciones) no se parte en dos lineas */
+.tabla-carrito td:last-child {
+    white-space: nowrap;
+}
+
+.tabla-carrito tbody tr {
+    transition: background-color var(--hike-tiempo) var(--hike-curva);
+}
+
+.tabla-carrito tbody tr:hover {
+    background-color: rgba(196, 154, 108, 0.08);
+}
+
+.mini-imagen {
+    width: 55px;
+    height: 55px;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--hike-borde);
+    background-color: var(--hike-fondo-foto);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.mini-imagen img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* --- LOGIN Y REGISTRO (tambien el formulario de contacto) --- */
+.caja-sesion {
+    background-color: var(--hike-blanco);
+    border: 1px solid var(--hike-borde);
+    border-top: 5px solid var(--hike-cafe);
+    border-radius: var(--hike-radio);
+    box-shadow: var(--hike-sombra);
+    padding: 32px;
+}
+
+.caja-sesion .form-control,
+.caja-sesion .form-select {
+    background-color: var(--hike-fondo-foto);
+    border: 1px solid var(--hike-borde);
+}
+
+.nav-sesion .nav-link {
+    color: var(--hike-texto);
+    font-weight: 700;
+    border-radius: 50rem;
+    padding: 0.5rem 1.25rem;
+    transition: background-color var(--hike-tiempo) var(--hike-curva),
+        color var(--hike-tiempo) var(--hike-curva),
+        box-shadow var(--hike-tiempo) var(--hike-curva);
+}
+
+.nav-sesion .nav-link:hover {
+    background-color: var(--hike-tinte);
+    color: var(--hike-cafe);
+}
+
+.nav-sesion .nav-link.active {
+    background-color: var(--hike-cafe) !important;
+    color: var(--hike-blanco) !important;
+    box-shadow: 0 6px 16px rgba(123, 74, 38, 0.3);
+}
+
+/* --- FOOTER --- */
+.footer-hike {
+    background-color: var(--hike-noche);
+    border-top: 4px solid var(--hike-arena);
+    color: rgba(246, 239, 230, 0.8);
+}
+
+.footer-hike .fw-bold {
+    font-family: var(--hike-fuente-titulos);
+    font-size: 1.15rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hike-crema);
+}
+
+.footer-hike a {
+    color: var(--hike-arena);
+    text-decoration: none;
+}
+
+.footer-hike a:hover {
+    color: var(--hike-blanco);
+}
+
+/* ============================================================
+   VISTAS AGREGADAS: detalle, blogs, contacto y administrador
+   ============================================================ */
+
+/* --- AYUDAS DE VALIDACION EN TIEMPO REAL --- */
+.ayuda-campo {
+    display: block;
+    min-height: 18px;
+    font-size: 0.82rem;
+    color: #b02a37;
+    margin-top: 3px;
+}
+
+.ayuda-campo.ayuda-ok {
+    color: #146c43;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+/* --- DETALLE DE PRODUCTO --- */
+.caja-imagen-grande {
+    height: 340px;
+    padding: 15px;
+    border-radius: 12px;
+    background-color: var(--hike-fondo-foto);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.caja-imagen-grande img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    transition: transform 0.6s var(--hike-curva);
+}
+
+.caja-imagen-grande:hover img {
+    transform: scale(1.05);
+}
+
+.enlace-producto {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* El nombre del producto usa la fuente de texto para leerse mejor */
+.enlace-producto h2 {
+    font-family: var(--hike-fuente-texto);
+    letter-spacing: 0;
+    color: var(--hike-texto);
+    transition: color var(--hike-tiempo) var(--hike-curva);
+}
+
+.enlace-producto:hover h2 {
+    color: var(--hike-cafe);
+}
+
+/* --- BLOGS --- */
+.caja-imagen-blog {
+    height: 190px;
+    background-color: var(--hike-fondo-foto);
+    border-bottom: 1px solid var(--hike-borde);
+    overflow: hidden;
+}
+
+.caja-imagen-blog img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--hike-curva);
+}
+
+.card-producto:hover .caja-imagen-blog img {
+    transform: scale(1.06);
+}
+
+/* En el detalle del blog la imagen es mas alta y va redondeada completa */
+.caja-imagen-blog-grande {
+    height: 340px;
+    border: 1px solid var(--hike-borde);
+    border-radius: 12px;
+}
+
+/* Viñetas y numeros de las listas en cafe */
+.caja-vidrio li::marker {
+    color: var(--hike-cafe);
+    font-weight: 700;
+}
+
+/* --- ADMINISTRADOR --- */
+.menu-lateral {
+    background-color: var(--hike-blanco);
+    border: 1px solid var(--hike-borde);
+    border-radius: var(--hike-radio);
+    box-shadow: var(--hike-sombra);
+    padding: 18px;
+}
+
+.menu-lateral h2 {
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hike-cafe);
+    border-bottom: 2px solid var(--hike-tinte);
+    padding-bottom: 10px;
+}
+
+.menu-lateral a {
+    display: block;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+    color: var(--hike-texto);
+    text-decoration: none;
+    font-weight: 700;
+    transition: background-color var(--hike-tiempo) var(--hike-curva),
+        color var(--hike-tiempo) var(--hike-curva),
+        padding-left var(--hike-tiempo) var(--hike-curva),
+        box-shadow var(--hike-tiempo) var(--hike-curva);
+}
+
+/* Al pasar el mouse la opcion se desplaza y marca una linea a la izquierda */
+.menu-lateral a:hover {
+    background-color: var(--hike-tinte);
+    color: var(--hike-cafe-oscuro);
+    padding-left: 18px;
+    box-shadow: inset 3px 0 0 var(--hike-arena);
+}
+
+.menu-lateral a.activo {
+    background-color: var(--hike-cafe);
+    color: var(--hike-blanco);
+    box-shadow: inset 3px 0 0 var(--hike-cafe-oscuro);
+}
+
+.tarjeta-dato {
+    background-color: var(--hike-blanco);
+    border: 1px solid var(--hike-borde);
+    border-radius: var(--hike-radio);
+    box-shadow: var(--hike-sombra);
+    padding: 22px;
+    text-align: center;
+    transition: box-shadow var(--hike-tiempo) var(--hike-curva);
+}
+
+.tarjeta-dato:hover {
+    box-shadow: var(--hike-sombra-alta);
+}
+
+.tarjeta-dato .bi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    color: var(--hike-cafe);
+    background-color: var(--hike-tinte);
+}
+
+.tarjeta-dato .numero {
+    font-family: var(--hike-fuente-titulos);
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--hike-cafe-oscuro);
+}
+
+.aviso-stock {
+    color: #b02a37;
+    font-weight: bold;
+}
+
+/* --- ACCESIBILIDAD --- */
+/* Si el sistema pide menos movimiento, se apagan animaciones y transiciones */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
