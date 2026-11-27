@@ -1,10 +1,7 @@
 // ============================================================
-// HikeShop - Catalogo inicial de productos
-// Es la lista con la que parte la tienda. Cuando el administrador crea,
-// edita o elimina productos, los cambios se guardan en localStorage y
-// esa lista guardada pasa a ser la que se muestra.
-// El campo "imagen" acepta una URL (https://...) o una ruta dentro de
-// public/ (ej: "img/productos/salomon-x-ultra.jpg").
+// HikeShop - Datos de prueba
+// Copia del catalogo que carga el backend (datos-iniciales.json).
+// Solo lo usa la API falsa de las pruebas: la tienda real lee todo desde la API.
 // ============================================================
 
 export const productosIniciales = [
@@ -393,13 +390,4 @@ export const categorias = [
     { slug: "equipamiento", nombre: "Equipamiento", icono: "bi-backpack2-fill",
         descripcion: "Mochilas, bastones, linternas frontales e hidratacion para salir preparado al cerro.",
         resumen: "Mochilas, bastones, linternas frontales e hidratacion." }
-];
-
-// Rangos del filtro de precio ("minimo-maximo")
-export const rangosPrecio = [
-    { valor: "0-29999", texto: "Menos de $30.000" },
-    { valor: "30000-79999", texto: "$30.000 a $80.000" },
-    { valor: "80000-149999", texto: "$80.000 a $150.000" },
-    { valor: "150000-299999", texto: "$150.000 a $300.000" },
-    { valor: "300000-99999999", texto: "Mas de $300.000" }
 ];

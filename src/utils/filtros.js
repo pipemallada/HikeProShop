@@ -4,6 +4,15 @@
 
 import { normalizar } from "./formato";
 
+// Rangos del filtro de precio ("minimo-maximo")
+export const rangosPrecio = [
+    { valor: "0-29999", texto: "Menos de $30.000" },
+    { valor: "30000-79999", texto: "$30.000 a $80.000" },
+    { valor: "80000-149999", texto: "$80.000 a $150.000" },
+    { valor: "150000-299999", texto: "$150.000 a $300.000" },
+    { valor: "300000-99999999", texto: "Mas de $300.000" }
+];
+
 export const FILTROS_INICIALES = { texto: "", tipo: "todos", precio: "todos", orden: "default" };
 
 // Productos de una categoria ("todos" devuelve el catalogo completo)

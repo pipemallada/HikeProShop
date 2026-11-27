@@ -1,13 +1,16 @@
 import { Link, useParams } from "react-router-dom";
 import { useProductos } from "../context/ProductosContext";
+import EstadoCarga from "../components/EstadoCarga";
 import ImagenProducto from "../components/ImagenProducto";
 import BotonAgregar from "../components/BotonAgregar";
 import { formatearPrecio } from "../utils/formato";
 
 export default function ProductoDetalle() {
     const { id } = useParams();
-    const { obtenerProducto } = useProductos();
+    const { obtenerProducto, cargando, error, recargar } = useProductos();
     const producto = obtenerProducto(id);
+
+    if (cargando || error) return <EstadoCarga cargando={cargando} error={error} onReintentar={recargar} />;
 
     if (!producto) {
         return (

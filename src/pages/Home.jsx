@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Carrusel from "../components/Carrusel";
 import CatalogoProductos from "../components/CatalogoProductos";
-import { categorias } from "../data/productos";
+import { useProductos } from "../context/ProductosContext";
 
 const BENEFICIOS = [
     { icono: "bi-truck", titulo: "Envio a todo Chile", texto: "Despacho en 48 horas habiles." },
@@ -11,6 +11,8 @@ const BENEFICIOS = [
 ];
 
 export default function Home() {
+    const { categorias } = useProductos();
+
     return (
         <>
             {/* 1. Portada con informacion de la tienda */}

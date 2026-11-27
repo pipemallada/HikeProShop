@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCarrito } from "../context/CarritoContext";
+import { useProductos } from "../context/ProductosContext";
+import EstadoCarga from "../components/EstadoCarga";
 import ImagenProducto from "../components/ImagenProducto";
 import Mensaje from "../components/Mensaje";
 import { formatearPrecio } from "../utils/formato";
@@ -11,14 +13,16 @@ const pesos = valor => "$" + valor.toLocaleString("es-CL");
 export default function Carrito() {
     const { lineas, cupon, totales, cambiarCantidad, quitar, vaciar, aplicarCupon, quitarCupon, finalizarCompra } = useCarrito();
     const { usuarioActivo } = useAuth();
+    const { cargando, error, recargar } = useProductos();
     const navigate = useNavigate();
     const [codigo, setCodigo] = useState("");
     const [avisoCupon, setAvisoCupon] = useState(null);
     const [compra, setCompra] = useState(null);
+    const [pagando, setPagando] = useState(false);
 
-    function enviarCupon(evento) {
+    async function enviarCupon(evento) {
         evento.preventDefault();
-        setAvisoCupon(aplicarCupon(codigo));
+        setAvisoCupon(await aplicarCupon(codigo));
     }
 
     function sacarCupon() {
@@ -28,7 +32,7 @@ export default function Carrito() {
     }
 
     // Pagar requiere tener la sesion iniciada
-    function pagar() {
+    async function pagar() {
         if (lineas.length === 0) {
             setCompra({ ok: false, mensaje: "Tu carrito está vacío, agrega productos antes de pagar." });
             return;
@@ -37,11 +41,19 @@ export default function Carrito() {
             navigate("/login", { state: { desde: "/carrito", aviso: "Debes iniciar sesion para completar tu compra." } });
             return;
         }
-        const resultado = finalizarCompra();
+        setPagando(true);
+        const resultado = await finalizarCompra();
+        setPagando(false);
+        if (!resultado.ok) {
+            setCompra(resultado);
+            return;
+        }
         setAvisoCupon(null);
         setCodigo("");
-        setCompra({ ok: true, mensaje: `¡Gracias por tu compra, ${usuarioActivo.nombre}! Tu pedido por ${pesos(resultado.total)} fue registrado.` });
+        setCompra({ ok: true, mensaje: `¡Gracias por tu compra, ${usuarioActivo.nombre}! Tu boleta N° ${resultado.boleta.id} por ${pesos(resultado.total)} fue registrada.` });
     }
+
+    if (cargando || error) return <EstadoCarga cargando={cargando} error={error} onReintentar={recargar} />;
 
     return (
         <>
@@ -144,8 +156,8 @@ export default function Carrito() {
                             )}
                         </form>
 
-                        <button className="btn btn-hike w-100 py-2 mb-2" onClick={pagar}>
-                            <i className="bi bi-credit-card me-1"></i> PAGAR
+                        <button className="btn btn-hike w-100 py-2 mb-2" onClick={pagar} disabled={pagando}>
+                            <i className="bi bi-credit-card me-1"></i> {pagando ? "Procesando pago..." : "PAGAR"}
                         </button>
                         <button className="btn btn-outline-danger w-100 py-2" onClick={() => { vaciar(); sacarCupon(); }}>
                             <i className="bi bi-trash me-1"></i> Vaciar carrito

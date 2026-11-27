@@ -1,97 +1,92 @@
 // ============================================================
-// HikeShop - Contexto de productos (CRUD del catalogo)
-// La primera vez se usa el catalogo inicial; desde ahi el administrador
-// crea, edita y elimina productos y todo queda en localStorage.
+// HikeShop - Contexto de productos y categorias
+// Todo viene del backend: al abrir la tienda se piden productos y
+// categorias, y el CRUD del administrador se envia a la API.
 // ============================================================
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { productosIniciales } from "../data/productos";
-import { CLAVES, guardar, leer } from "../utils/storage";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import * as api from "../services/api";
 
 const ProductosContext = createContext(null);
 
-function cargarProductos() {
-    const guardados = leer(CLAVES.productos, null);
-    return Array.isArray(guardados) && guardados.length > 0 ? guardados : productosIniciales;
-}
-
-// Convierte lo que viene del formulario a un producto con tipos correctos
-function normalizarProducto(datos) {
-    return {
-        codigo: String(datos.codigo).trim().toUpperCase(),
-        nombre: String(datos.nombre).trim(),
-        categoria: datos.categoria,
-        tipo: String(datos.tipo || "").trim(),
-        descripcion: String(datos.descripcion || "").trim(),
-        precio: Number(datos.precio),
-        stock: Number(datos.stock),
-        stockCritico: datos.stockCritico === "" || datos.stockCritico === undefined ? 0 : Number(datos.stockCritico),
-        imagen: String(datos.imagen || "").trim()
-    };
-}
+// La API entrega la categoria como objeto; la interfaz trabaja con su nombre
+const aProducto = datos => ({ ...datos, categoria: datos.categoria.nombre, categoriaId: datos.categoria.id });
 
 export function ProductosProvider({ children }) {
-    const [productos, setProductos] = useState(cargarProductos);
+    const [productos, setProductos] = useState([]);
+    const [categorias, setCategorias] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState(null);
+
+    const recargar = useCallback(async () => {
+        setError(null);
+        try {
+            const [listaProductos, listaCategorias] = await Promise.all([api.listarProductos(), api.listarCategorias()]);
+            setProductos(listaProductos.map(aProducto));
+            setCategorias(listaCategorias);
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setCargando(false);
+        }
+    }, []);
 
     useEffect(() => {
-        guardar(CLAVES.productos, productos);
-    }, [productos]);
+        recargar();
+    }, [recargar]);
 
     function obtenerProducto(id) {
         return productos.find(producto => producto.id === Number(id)) || null;
     }
 
-    function codigoRepetido(codigo, idPropio = null) {
-        return productos.some(p => p.id !== idPropio && p.codigo.toUpperCase() === codigo);
+    // Valores del formulario (texto) -> cuerpo que espera la API
+    function aProductoApi(valores) {
+        const categoria = categorias.find(c => c.nombre === valores.categoria);
+        return {
+            codigo: String(valores.codigo).trim().toUpperCase(),
+            nombre: valores.nombre,
+            categoriaId: categoria ? categoria.id : null,
+            tipo: valores.tipo,
+            descripcion: valores.descripcion || "",
+            precio: Number(valores.precio),
+            stock: Number(valores.stock),
+            stockCritico: valores.stockCritico === "" || valores.stockCritico === undefined ? null : Number(valores.stockCritico),
+            imagen: valores.imagen || ""
+        };
     }
 
     // ---------- CREATE ----------
-    function crearProducto(datos) {
-        const producto = normalizarProducto(datos);
-        if (codigoRepetido(producto.codigo)) return { ok: false, mensaje: "Ya existe un producto con ese codigo." };
-
-        // El id nuevo es el mayor id + 1, asi nunca se repite aunque se borren productos
-        const id = productos.reduce((maximo, p) => Math.max(maximo, p.id), 0) + 1;
-        const nuevo = { id, ...producto };
-        setProductos(lista => [...lista, nuevo]);
-        return { ok: true, mensaje: "Producto guardado correctamente.", producto: nuevo };
+    async function crearProducto(valores) {
+        const respuesta = await api.resultado(api.crearProducto(aProductoApi(valores)), "Producto guardado correctamente.");
+        if (respuesta.ok) setProductos(lista => [...lista, aProducto(respuesta.datos)]);
+        return respuesta;
     }
 
     // ---------- UPDATE ----------
-    function editarProducto(id, datos) {
-        const actual = obtenerProducto(id);
-        if (!actual) return { ok: false, mensaje: "El producto no existe." };
-
-        const producto = normalizarProducto(datos);
-        if (codigoRepetido(producto.codigo, actual.id)) return { ok: false, mensaje: "Ya existe otro producto con ese codigo." };
-
-        const editado = { ...actual, ...producto };
-        setProductos(lista => lista.map(p => p.id === actual.id ? editado : p));
-        return { ok: true, mensaje: `Producto "${editado.nombre}" actualizado correctamente.`, producto: editado };
+    async function editarProducto(id, valores) {
+        const respuesta = await api.resultado(api.editarProducto(id, aProductoApi(valores)),
+            editado => `Producto "${editado.nombre}" actualizado correctamente.`);
+        if (respuesta.ok) setProductos(lista => lista.map(p => (p.id === Number(id) ? aProducto(respuesta.datos) : p)));
+        return respuesta;
     }
 
     // ---------- DELETE ----------
-    function eliminarProducto(id) {
-        if (!obtenerProducto(id)) return { ok: false, mensaje: "El producto no existe." };
-        setProductos(lista => lista.filter(p => p.id !== Number(id)));
-        return { ok: true, mensaje: "Producto eliminado." };
-    }
-
-    // Al pagar se descuentan del stock las unidades compradas
-    function descontarStock(items) {
-        setProductos(lista => lista.map(producto => {
-            const comprado = items.find(item => item.id === producto.id);
-            return comprado ? { ...producto, stock: Math.max(0, producto.stock - comprado.cantidad) } : producto;
-        }));
+    async function eliminarProducto(id) {
+        const respuesta = await api.resultado(api.eliminarProducto(id), "Producto eliminado.");
+        if (respuesta.ok) setProductos(lista => lista.filter(p => p.id !== Number(id)));
+        return respuesta;
     }
 
     const valor = {
         productos,
+        categorias,
+        cargando,
+        error,
+        recargar,
         obtenerProducto,
         crearProducto,
         editarProducto,
-        eliminarProducto,
-        descontarStock
+        eliminarProducto
     };
 
     return <ProductosContext.Provider value={valor}>{children}</ProductosContext.Provider>;

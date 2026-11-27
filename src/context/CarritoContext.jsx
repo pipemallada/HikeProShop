@@ -2,10 +2,11 @@
 // HikeShop - Contexto del carrito de compras
 // Guarda los productos elegidos y el cupon aplicado en localStorage.
 // Necesita estar dentro de <ProductosProvider> para conocer precios y stock.
+// Al pagar, la compra se registra en el backend como una boleta.
 // ============================================================
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { buscarCupon } from "../data/cupones";
+import * as api from "../services/api";
 import { CLAVES, borrar, guardar, leer } from "../utils/storage";
 import { agregarItem, armarLineas, calcularTotales, cambiarCantidadItem, quitarItem } from "../utils/carrito";
 import { useProductos } from "./ProductosContext";
@@ -22,7 +23,7 @@ function cargarItems() {
 }
 
 export function CarritoProvider({ children }) {
-    const { productos, descontarStock } = useProductos();
+    const { productos, recargar } = useProductos();
     const [items, setItems] = useState(cargarItems);
     const [cupon, setCupon] = useState(() => leer(CLAVES.cupon, null));
 
@@ -58,33 +59,41 @@ export function CarritoProvider({ children }) {
         setCupon(null);
     }
 
-    function aplicarCupon(codigo) {
+    // El backend dice si el cupon existe y cuanto descuenta
+    async function aplicarCupon(codigo) {
         const limpio = String(codigo || "").trim().toUpperCase();
         if (limpio === "") return { ok: false, mensaje: "Escribe un codigo de descuento." };
-
-        const encontrado = buscarCupon(limpio);
-        if (!encontrado) {
-            setCupon(null);
-            return { ok: false, mensaje: `El cupon "${limpio}" no existe.` };
-        }
-
         if (lineas.length === 0) return { ok: false, mensaje: "Agrega productos antes de usar un cupon." };
 
-        setCupon(encontrado);
-        return { ok: true, mensaje: `Cupon ${encontrado.codigo} aplicado: ${encontrado.descuento}% de descuento.` };
+        try {
+            const encontrado = await api.buscarCupon(limpio);
+            setCupon(encontrado);
+            return { ok: true, mensaje: `Cupon ${encontrado.codigo} aplicado: ${encontrado.descuento}% de descuento.` };
+        } catch (error) {
+            setCupon(null);
+            return { ok: false, mensaje: error.message };
+        }
     }
 
     function quitarCupon() {
         setCupon(null);
     }
 
-    // Registra la compra: descuenta el stock y deja el carrito vacio
-    function finalizarCompra() {
+    // Registra la compra en el backend: alli se valida el stock, se calcula el
+    // total con el cupon y se descuenta el stock. Luego se recargan los productos
+    async function finalizarCompra() {
         if (lineas.length === 0) return { ok: false, mensaje: "Tu carrito está vacío, agrega productos antes de pagar." };
-        descontarStock(lineas.map(linea => ({ id: linea.id, cantidad: linea.cantidad })));
-        const total = totales.total;
-        vaciar();
-        return { ok: true, total };
+        try {
+            const boleta = await api.crearBoleta({
+                items: lineas.map(linea => ({ productoId: linea.id, cantidad: linea.cantidad })),
+                cupon: cupon ? cupon.codigo : null
+            });
+            vaciar();
+            recargar();
+            return { ok: true, total: boleta.total, boleta };
+        } catch (error) {
+            return { ok: false, mensaje: error.message };
+        }
     }
 
     const valor = {

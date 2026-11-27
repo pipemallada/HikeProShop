@@ -1,12 +1,17 @@
 import { NavLink, useParams } from "react-router-dom";
 import CatalogoProductos from "../components/CatalogoProductos";
-import { categorias } from "../data/productos";
+import EstadoCarga from "../components/EstadoCarga";
+import { useProductos } from "../context/ProductosContext";
 import NoEncontrado from "./NoEncontrado";
 
 // Una sola pagina sirve para el catalogo completo (/productos) y para
 // cada categoria (/productos/calzado, /productos/camping, ...)
 export default function Catalogo() {
     const { categoria: slug } = useParams();
+    const { categorias, cargando, error, recargar } = useProductos();
+
+    if (cargando || error) return <EstadoCarga cargando={cargando} error={error} onReintentar={recargar} />;
+
     const categoria = slug ? categorias.find(c => c.slug === slug) : null;
 
     if (slug && !categoria) return <NoEncontrado />;

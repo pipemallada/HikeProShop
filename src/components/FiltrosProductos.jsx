@@ -1,4 +1,4 @@
-import { rangosPrecio } from "../data/productos";
+import { rangosPrecio } from "../utils/filtros";
 
 // Barra de filtros controlada: el estado vive en el componente padre,
 // que lo recibe/actualiza mediante props (filtros y onCambiar)

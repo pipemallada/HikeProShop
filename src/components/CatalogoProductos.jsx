@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useProductos } from "../context/ProductosContext";
+import EstadoCarga from "./EstadoCarga";
 import { FILTROS_INICIALES, filtrarProductos, obtenerTipos, productosDeCategoria } from "../utils/filtros";
 import FiltrosProductos from "./FiltrosProductos";
 import TarjetaProducto from "./TarjetaProducto";
@@ -9,7 +10,7 @@ import TarjetaProducto from "./TarjetaProducto";
 //  - limite: cuantos mostrar (el home muestra solo algunos)
 //  - conFiltros: si se muestra la barra de filtros
 export default function CatalogoProductos({ categoria = "todos", limite = 0, conFiltros = true }) {
-    const { productos } = useProductos();
+    const { productos, cargando, error, recargar } = useProductos();
     const [filtros, setFiltros] = useState(FILTROS_INICIALES);
 
     const deLaCategoria = productosDeCategoria(productos, categoria);
@@ -17,6 +18,8 @@ export default function CatalogoProductos({ categoria = "todos", limite = 0, con
     const visibles = limite > 0 ? filtrados.slice(0, limite) : filtrados;
 
     const cambiarFiltro = (campo, valor) => setFiltros(actuales => ({ ...actuales, [campo]: valor }));
+
+    if (cargando || error) return <EstadoCarga cargando={cargando} error={error} onReintentar={recargar} />;
 
     return (
         <>

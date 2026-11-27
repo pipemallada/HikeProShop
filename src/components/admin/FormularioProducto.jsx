@@ -2,7 +2,6 @@ import { useState } from "react";
 import CampoFormulario from "../CampoFormulario";
 import ImagenProducto from "../ImagenProducto";
 import Mensaje from "../Mensaje";
-import { categorias } from "../../data/productos";
 import { useProductos } from "../../context/ProductosContext";
 import { useFormulario } from "../../hooks/useFormulario";
 import { obtenerTipos } from "../../utils/filtros";
@@ -40,12 +39,13 @@ export function productoAFormulario(producto) {
 }
 
 // Formulario de producto usado por "Nuevo producto" y "Editar producto".
-// onGuardar recibe los valores y devuelve { ok, mensaje }
+// onGuardar recibe los valores y devuelve (una promesa de) { ok, mensaje }
 export default function FormularioProducto({ inicial = PRODUCTO_VACIO, onGuardar, textoBoton, limpiarAlGuardar = false }) {
-    const { productos } = useProductos();
+    const { productos, categorias } = useProductos();
     const formulario = useFormulario(inicial, REGLAS_PRODUCTO);
     const { valores, cambiar, marcarTocado, estadoCampo } = formulario;
     const [resultado, setResultado] = useState(null);
+    const [enviando, setEnviando] = useState(false);
 
     const props = campo => ({
         id: `producto-${campo}`,
@@ -56,13 +56,15 @@ export default function FormularioProducto({ inicial = PRODUCTO_VACIO, onGuardar
         estado: estadoCampo(campo)
     });
 
-    function enviar(evento) {
+    async function enviar(evento) {
         evento.preventDefault();
         if (!formulario.validarTodo()) {
             setResultado({ ok: false, mensaje: "Revisa los campos marcados en rojo antes de continuar." });
             return;
         }
-        const respuesta = onGuardar(valores);
+        setEnviando(true);
+        const respuesta = await onGuardar(valores);
+        setEnviando(false);
         setResultado(respuesta);
         if (respuesta.ok && limpiarAlGuardar) formulario.reiniciar(PRODUCTO_VACIO);
     }
@@ -109,8 +111,8 @@ export default function FormularioProducto({ inicial = PRODUCTO_VACIO, onGuardar
                 </div>
 
                 <div className="col-12">
-                    <button type="submit" className="btn btn-hike w-100 py-2">
-                        <i className="bi bi-save me-1"></i> {textoBoton}
+                    <button type="submit" className="btn btn-hike w-100 py-2" disabled={enviando}>
+                        <i className="bi bi-save me-1"></i> {enviando ? "Guardando..." : textoBoton}
                     </button>
                 </div>
             </div>
