@@ -1,141 +1,134 @@
 // ============================================================
 // HikeShop - Contexto de autenticacion y usuarios
-// Guarda la lista de usuarios y la sesion activa en localStorage.
-// Roles: Administrador (todo), Vendedor (solo ver el panel), Cliente
+// La sesion (tokens JWT + datos del usuario) la entrega el backend y se
+// guarda en localStorage para que siga activa al recargar la pagina.
+// Roles: Administrador (todo), Vendedor (productos y boletas), Cliente (tienda)
 // ============================================================
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { CLAVES, borrar, guardar, leer } from "../utils/storage";
-
-// Usuario administrador que se crea la primera vez que se abre la tienda
-export const ADMIN_INICIAL = {
-    run: "190110222",
-    nombre: "Luis Felipe",
-    apellidos: "Mallada",
-    correo: "pipemallada@duoc.cl",
-    clave: "Hike2026",
-    fechaNacimiento: "",
-    tipo: "Administrador",
-    region: "Región Metropolitana",
-    comuna: "Providencia",
-    direccion: "Av. Providencia 2150"
-};
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import * as api from "../services/api";
 
 export const ROLES = ["Administrador", "Vendedor", "Cliente"];
 
-const AuthContext = createContext(null);
-
-function cargarUsuarios() {
-    const guardados = leer(CLAVES.usuarios, []);
-    return Array.isArray(guardados) && guardados.length > 0 ? guardados : [ADMIN_INICIAL];
+// El backend usa ADMINISTRADOR / VENDEDOR / CLIENTE; la interfaz muestra "Administrador"
+export function aUsuario(datos) {
+    return {
+        ...datos,
+        tipo: datos.rol.charAt(0) + datos.rol.slice(1).toLowerCase(),
+        fechaNacimiento: datos.fechaNacimiento || ""
+    };
 }
 
-const mismoCorreo = (a, b) => String(a).toLowerCase().trim() === String(b).toLowerCase().trim();
+// Valores del formulario -> cuerpo que espera la API
+export function aUsuarioApi(valores) {
+    return {
+        run: String(valores.run).trim().toUpperCase(),
+        nombre: valores.nombre,
+        apellidos: valores.apellidos,
+        correo: valores.correo,
+        clave: valores.clave ? valores.clave : null,
+        fechaNacimiento: valores.fechaNacimiento || null,
+        rol: valores.tipo ? valores.tipo.toUpperCase() : null,
+        activo: valores.activo === undefined ? null : String(valores.activo) === "true",
+        region: valores.region,
+        comuna: valores.comuna,
+        direccion: valores.direccion
+    };
+}
+
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-    const [usuarios, setUsuarios] = useState(cargarUsuarios);
-    const [usuarioActivo, setUsuarioActivo] = useState(() => leer(CLAVES.usuarioActivo, null));
+    const [sesion, setSesion] = useState(api.leerSesion);
+    const [usuarios, setUsuarios] = useState([]);
+    const [cargandoUsuarios, setCargandoUsuarios] = useState(false);
+    const [errorUsuarios, setErrorUsuarios] = useState(null);
 
-    // Cada cambio de estado se refleja en localStorage
-    useEffect(() => {
-        guardar(CLAVES.usuarios, usuarios);
-    }, [usuarios]);
+    // Si la API renueva el token o la sesion expira, el estado se actualiza solo
+    useEffect(() => api.escucharSesion(setSesion), []);
+
+    const usuarioActivo = useMemo(() => (sesion ? aUsuario(sesion.usuario) : null), [sesion]);
+    const tipo = usuarioActivo ? usuarioActivo.tipo : null;
+    const esAdmin = tipo === "Administrador";
+
+    // La lista de usuarios solo la puede pedir el administrador
+    const cargarUsuarios = useCallback(async () => {
+        setCargandoUsuarios(true);
+        setErrorUsuarios(null);
+        try {
+            setUsuarios((await api.listarUsuarios()).map(aUsuario));
+        } catch (error) {
+            setErrorUsuarios(error.message);
+        } finally {
+            setCargandoUsuarios(false);
+        }
+    }, []);
 
     useEffect(() => {
-        if (usuarioActivo) guardar(CLAVES.usuarioActivo, usuarioActivo);
-        else borrar(CLAVES.usuarioActivo);
-    }, [usuarioActivo]);
+        if (esAdmin) cargarUsuarios();
+        else setUsuarios([]);
+    }, [esAdmin, cargarUsuarios]);
 
     // ------------------------------------------------------------
     // Inicio y cierre de sesion
     // ------------------------------------------------------------
-    function login(correo, clave) {
-        const encontrado = usuarios.find(u => mismoCorreo(u.correo, correo) && u.clave === clave);
-        if (!encontrado) {
-            return { ok: false, mensaje: "Correo o contraseña incorrectos. Revisa tus datos." };
+    async function login(correo, clave) {
+        try {
+            const nueva = await api.iniciarSesion(String(correo).trim(), clave);
+            api.guardarSesion(nueva);
+            const usuario = aUsuario(nueva.usuario);
+            return { ok: true, mensaje: `Hola de nuevo, ${usuario.nombre}. Entrando como ${usuario.tipo}...`, usuario };
+        } catch (error) {
+            return { ok: false, mensaje: error.message };
         }
-        setUsuarioActivo(encontrado);
-        return { ok: true, mensaje: `Hola de nuevo, ${encontrado.nombre}. Entrando como ${encontrado.tipo}...`, usuario: encontrado };
     }
 
     function logout() {
-        setUsuarioActivo(null);
+        api.guardarSesion(null);
     }
 
-    // ------------------------------------------------------------
-    // Revisa que el RUN y el correo no esten usados por OTRO usuario
-    // ------------------------------------------------------------
-    function revisarDuplicados(datos, runOriginal = null) {
-        const otros = usuarios.filter(u => u.run !== runOriginal);
-        if (otros.some(u => u.run === datos.run)) return "Ya existe un usuario con ese RUN.";
-        if (otros.some(u => mismoCorreo(u.correo, datos.correo))) return "Ya existe un usuario con ese correo.";
-        return null;
-    }
-
-    function normalizarDatos(datos) {
-        return {
-            run: String(datos.run).trim().toUpperCase(),
-            nombre: String(datos.nombre).trim(),
-            apellidos: String(datos.apellidos).trim(),
-            correo: String(datos.correo).trim(),
-            clave: datos.clave,
-            fechaNacimiento: datos.fechaNacimiento || "",
-            tipo: datos.tipo || "Cliente",
-            region: datos.region,
-            comuna: datos.comuna,
-            direccion: String(datos.direccion).trim()
-        };
-    }
-
-    // Registro desde la tienda: siempre crea un Cliente
+    // Registro desde la tienda: el backend siempre crea un Cliente
     function registrar(datos) {
-        const usuario = normalizarDatos({ ...datos, tipo: "Cliente" });
-        const error = revisarDuplicados(usuario);
-        if (error) return { ok: false, mensaje: error };
-        setUsuarios(lista => [...lista, usuario]);
-        return { ok: true, mensaje: "Cuenta creada correctamente. Ya puedes iniciar sesion.", usuario };
+        return api.resultado(api.registrarCliente(aUsuarioApi({ ...datos, tipo: "", activo: undefined })),
+            "Cuenta creada correctamente. Ya puedes iniciar sesion.");
     }
 
-    // Creacion desde el panel: el administrador elige el rol
-    function crearUsuario(datos) {
-        const usuario = normalizarDatos(datos);
-        const error = revisarDuplicados(usuario);
-        if (error) return { ok: false, mensaje: error };
-        setUsuarios(lista => [...lista, usuario]);
-        return { ok: true, mensaje: "Usuario creado correctamente.", usuario };
+    // ------------------------------------------------------------
+    // CRUD de usuarios (panel del administrador)
+    // ------------------------------------------------------------
+    async function crearUsuario(datos) {
+        const respuesta = await api.resultado(api.crearUsuario(aUsuarioApi(datos)), "Usuario creado correctamente.");
+        if (respuesta.ok) setUsuarios(lista => [...lista, aUsuario(respuesta.datos)]);
+        return { ...respuesta, usuario: respuesta.ok ? aUsuario(respuesta.datos) : undefined };
     }
 
-    function editarUsuario(runOriginal, datos) {
-        if (!usuarios.some(u => u.run === runOriginal)) return { ok: false, mensaje: "El usuario no existe." };
+    async function editarUsuario(id, datos) {
+        const respuesta = await api.resultado(api.editarUsuario(id, aUsuarioApi(datos)),
+            editado => `Usuario "${editado.nombre}" actualizado correctamente.`);
+        if (!respuesta.ok) return respuesta;
 
-        const usuario = normalizarDatos(datos);
-        const error = revisarDuplicados(usuario, runOriginal);
-        if (error) return { ok: false, mensaje: error.replace("Ya existe un", "Ya existe otro") };
-
-        setUsuarios(lista => lista.map(u => u.run === runOriginal ? usuario : u));
-
-        // Si edito su propia cuenta, la sesion abierta se actualiza
-        if (usuarioActivo && usuarioActivo.run === runOriginal) setUsuarioActivo(usuario);
-
-        return { ok: true, mensaje: `Usuario "${usuario.nombre}" actualizado correctamente.`, usuario };
+        const usuario = aUsuario(respuesta.datos);
+        setUsuarios(lista => lista.map(u => (u.id === id ? usuario : u)));
+        // Si edito su propia cuenta, la sesion guardada se actualiza
+        if (sesion && sesion.usuario.id === id) api.guardarSesion({ ...sesion, usuario: respuesta.datos });
+        return { ...respuesta, usuario };
     }
 
-    function eliminarUsuario(run) {
-        if (usuarioActivo && usuarioActivo.run === run) {
-            return { ok: false, mensaje: "No puedes eliminar tu propia cuenta mientras la estas usando." };
-        }
-        setUsuarios(lista => lista.filter(u => u.run !== run));
-        return { ok: true, mensaje: "Usuario eliminado." };
+    async function eliminarUsuario(id) {
+        const respuesta = await api.resultado(api.eliminarUsuario(id), "Usuario eliminado.");
+        if (respuesta.ok) setUsuarios(lista => lista.filter(u => u.id !== id));
+        return respuesta;
     }
-
-    const tipo = usuarioActivo ? usuarioActivo.tipo : null;
 
     const valor = {
         usuarios,
+        cargandoUsuarios,
+        errorUsuarios,
+        cargarUsuarios,
         usuarioActivo,
-        esAdmin: tipo === "Administrador",
+        esAdmin,
         // Administrador y Vendedor pueden entrar al panel
-        esPersonal: tipo === "Administrador" || tipo === "Vendedor",
+        esPersonal: esAdmin || tipo === "Vendedor",
         login,
         logout,
         registrar,

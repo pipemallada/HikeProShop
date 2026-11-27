@@ -23,12 +23,15 @@ function FormularioLogin({ alEntrar, onIrARegistro }) {
     const formulario = useFormulario({ correo: "", clave: "" }, REGLAS_LOGIN);
     const { valores, cambiar, marcarTocado, estadoCampo } = formulario;
     const [resultado, setResultado] = useState(null);
+    const [enviando, setEnviando] = useState(false);
 
-    function enviar(evento) {
+    async function enviar(evento) {
         evento.preventDefault();
         if (!formulario.validarTodo()) return setResultado(ERROR_FORMULARIO);
 
-        const respuesta = login(valores.correo, valores.clave);
+        setEnviando(true);
+        const respuesta = await login(valores.correo, valores.clave);
+        setEnviando(false);
         setResultado(respuesta);
         if (respuesta.ok) alEntrar(respuesta.usuario);
     }
@@ -43,8 +46,8 @@ function FormularioLogin({ alEntrar, onIrARegistro }) {
                 className="mb-3" type="password" maxLength={10} placeholder="Entre 4 y 10 caracteres"
                 value={valores.clave} onChange={cambiar} onBlur={marcarTocado} estado={estadoCampo("clave")} />
 
-            <button type="submit" className="btn btn-hike w-100 py-2">
-                <i className="bi bi-box-arrow-in-right me-1"></i> Entrar
+            <button type="submit" className="btn btn-hike w-100 py-2" disabled={enviando}>
+                <i className="bi bi-box-arrow-in-right me-1"></i> {enviando ? "Entrando..." : "Entrar"}
             </button>
             <Mensaje resultado={resultado} />
 
@@ -66,13 +69,16 @@ function FormularioRegistro() {
     const formulario = useFormulario({ ...USUARIO_VACIO, clave2: "", terminos: false }, REGLAS_REGISTRO);
     const { valores, cambiar, marcarTocado, estadoCampo } = formulario;
     const [resultado, setResultado] = useState(null);
+    const [enviando, setEnviando] = useState(false);
 
-    function enviar(evento) {
+    async function enviar(evento) {
         evento.preventDefault();
         if (!formulario.validarTodo()) return setResultado(ERROR_FORMULARIO);
         if (!valores.terminos) return setResultado({ ok: false, mensaje: "Debes aceptar los terminos y condiciones." });
 
-        const respuesta = registrar(valores);
+        setEnviando(true);
+        const respuesta = await registrar(valores);
+        setEnviando(false);
         setResultado(respuesta);
         if (respuesta.ok) formulario.reiniciar();
     }
@@ -99,8 +105,8 @@ function FormularioRegistro() {
                 </div>
 
                 <div className="col-12">
-                    <button type="submit" className="btn btn-hike w-100 py-2">
-                        <i className="bi bi-person-plus me-1"></i> Crear mi cuenta
+                    <button type="submit" className="btn btn-hike w-100 py-2" disabled={enviando}>
+                        <i className="bi bi-person-plus me-1"></i> {enviando ? "Creando cuenta..." : "Crear mi cuenta"}
                     </button>
                 </div>
             </div>

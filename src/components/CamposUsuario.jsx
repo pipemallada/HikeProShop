@@ -21,7 +21,7 @@ export const USUARIO_VACIO = {
 // Campos de usuario compartidos por el registro de la tienda y por los
 // formularios del administrador. "formulario" es lo que entrega useFormulario
 // y "despuesDeClave" permite agregar campos propios (repetir clave o rol)
-export default function CamposUsuario({ formulario, prefijo, despuesDeClave = null }) {
+export default function CamposUsuario({ formulario, prefijo, despuesDeClave = null, notaClave = "(entre 4 y 10)" }) {
     const { valores, cambiar, marcarTocado, asignar, estadoCampo } = formulario;
 
     const props = campo => ({
@@ -51,7 +51,7 @@ export default function CamposUsuario({ formulario, prefijo, despuesDeClave = nu
                 maxLength={100} placeholder="Ej: Mallada Rojas" />
             <CampoFormulario {...props("correo")} etiqueta="Correo electronico"
                 nota="(@duoc.cl, @profesor.duoc.cl o @gmail.com)" className="col-12" maxLength={100} placeholder="nombre@duoc.cl" />
-            <CampoFormulario {...props("clave")} etiqueta="Contraseña" nota="(entre 4 y 10)" className="col-12 col-md-6"
+            <CampoFormulario {...props("clave")} etiqueta="Contraseña" nota={notaClave} className="col-12 col-md-6"
                 type="password" maxLength={10} placeholder="Entre 4 y 10 caracteres" />
             {despuesDeClave}
             <CampoFormulario {...props("region")} onChange={cambiarRegion} como="select" etiqueta="Region"

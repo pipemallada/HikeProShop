@@ -89,7 +89,8 @@ export function validarCampo(tipo, valor, opciones = {}) {
         }
 
         case "clave": {
-            if (texto === "") return incorrecto("La contraseña es obligatoria.");
+            // Al editar un usuario la contraseña es opcional: vacia = se mantiene la actual
+            if (texto === "") return opciones.opcional ? correcto("Se mantiene la contraseña actual.") : incorrecto("La contraseña es obligatoria.");
             if (texto.length < 4 || texto.length > 10) return incorrecto("La contraseña debe tener entre 4 y 10 caracteres.");
             return correcto("Contraseña valida.");
         }
