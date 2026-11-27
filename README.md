@@ -13,6 +13,7 @@ Desarrollado por **Luis Felipe Mallada** — DSY1104 Desarrollo Fullstack II.
 | Documento | Archivo |
 | --- | --- |
 | ERS (Especificación de Requisitos) | [docs/ERS.md](docs/ERS.md) · [PDF](docs/ERS.pdf) |
+| Manual de usuario (con pantallazos) | [docs/Manual_de_Usuario_HikeShop.docx](docs/Manual_de_Usuario_HikeShop.docx) |
 | Informe de cobertura de pruebas | [docs/cobertura-testing.md](docs/cobertura-testing.md) |
 | Documentación de APIs, documento de integración, Postman y respaldo SQL | Repositorio del backend |
 
