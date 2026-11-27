@@ -98,7 +98,7 @@ Si Karma no encuentra Chrome, define la variable `CHROME_BIN` con la ruta del ej
 
 ## Pruebas
 
-**126 pruebas** en 22 archivos con **97,7%** de cobertura. Usan una **API falsa** (`tests/apiFalsa.js`) que
+**127 pruebas** en 22 archivos con **97,9%** de cobertura. Usan una **API falsa** (`tests/apiFalsa.js`) que
 reemplaza `fetch` y responde como el backend real (mismas rutas, códigos y permisos), así no necesitan el
 backend encendido. Detalle en [docs/cobertura-testing.md](docs/cobertura-testing.md).
 

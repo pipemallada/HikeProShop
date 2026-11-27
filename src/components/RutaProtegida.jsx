@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -6,8 +7,15 @@ import { useAuth } from "../context/AuthContext";
 export default function RutaProtegida({ roles, children }) {
     const { usuarioActivo } = useAuth();
     const location = useLocation();
+    const teniaSesion = useRef(false);
+
+    useEffect(() => {
+        if (usuarioActivo) teniaSesion.current = true;
+    });
 
     if (!usuarioActivo) {
+        // Cerro sesion estando dentro: vuelve a la tienda sin aviso ni ruta pendiente
+        if (teniaSesion.current) return <Navigate to="/" replace />;
         return <Navigate to="/login" replace
             state={{ desde: location.pathname, aviso: "Debes iniciar sesion para entrar al panel de administracion." }} />;
     }

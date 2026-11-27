@@ -46,6 +46,18 @@ describe("Panel de administracion: boletas", () => {
         expect((await screen.findByRole("alert")).textContent).toContain("Boleta no encontrada.");
     });
 
+    it("al salir desde el panel vuelve a la tienda sin aviso ni ruta pendiente", async () => {
+        prepararStorage({ sesion: ADMIN });
+        renderizarApp("/admin/boletas");
+        await screen.findByText(CLIENTE.correo);
+
+        fireEvent.click(screen.getByRole("button", { name: "Salir" }));
+        expect(screen.getByRole("heading", { name: "Productos destacados" })).toBeTruthy();
+        expect(screen.queryByText(/Debes iniciar sesion/)).toBeNull();
+        expect(window.localStorage.getItem("SESION_HIKESHOP")).toBeNull();
+        await screen.findAllByRole("button", { name: /Agregar al carrito/ });
+    });
+
     it("un cliente no puede entrar a las boletas", () => {
         prepararStorage({ sesion: CLIENTE });
         renderizarApp("/admin/boletas");

@@ -36,7 +36,7 @@ Reportes generados en `coverage/`:
 
 `karma.conf.cjs` define `VITE_API_URL` para las pruebas (`http://api.prueba/api/v1`), la misma URL que atiende la API falsa.
 
-## 3. Pruebas por archivo (126 en total)
+## 3. Pruebas por archivo (127 en total)
 
 | Archivo | Pruebas | Qué verifica |
 | --- | --- | --- |
@@ -60,19 +60,19 @@ Reportes generados en `coverage/`:
 | `pages/Catalogo.spec.jsx` | 7 | Home, catálogo con filtros, rutas por categoría, 404, detalle, stock crítico y error con reintento. |
 | `pages/AdminProductos.spec.jsx` | 8 | CRUD completo desde el panel, vista previa de imagen, 409 por código repetido, detalle en el panel, permisos del vendedor. |
 | `pages/AdminUsuarios.spec.jsx` | 6 | Listar con estado, crear, editar (contraseña opcional, desactivar), rechazo del backend al quitarse el rol, eliminar, vendedor sin acceso. |
-| `pages/AdminBoletas.spec.jsx` | 4 | Lista y detalle de boletas para el vendedor, contador del inicio, boleta inexistente, cliente sin acceso. |
+| `pages/AdminBoletas.spec.jsx` | 5 | Lista y detalle de boletas para el vendedor, contador del inicio, boleta inexistente, salir desde el panel, cliente sin acceso. |
 | `pages/Sitio.spec.jsx` | 6 | Nosotros, blogs, contacto, página 404 y acceso al panel sin sesión. |
 
 ## 4. Resultados
 
-Última ejecución: **126 de 126 pruebas exitosas**.
+Última ejecución: **127 de 127 pruebas exitosas**.
 
 | Métrica | Cobertura | Detalle |
 | --- | --- | --- |
-| Sentencias | **97,67%** | 925 / 947 |
-| Ramas | **92,82%** | 621 / 669 |
-| Funciones | **98,28%** | 286 / 291 |
-| Líneas | **98,27%** | 739 / 752 |
+| Sentencias | **97,90%** | 933 / 953 |
+| Ramas | **92,86%** | 625 / 673 |
+| Funciones | **98,63%** | 288 / 292 |
+| Líneas | **98,54%** | 745 / 756 |
 
 Por carpeta:
 
@@ -83,9 +83,9 @@ Por carpeta:
 | `src/data` | 100% | 100% |
 | `src/context` | 98,2% | 90,0% |
 | `src/hooks` | 100% | 85,7% |
-| `src/components` | 100% | 97,9% |
+| `src/components` | 100% | 98,0% |
 | `src/components/layout` | 100% | 100% |
-| `src/components/admin` | 92,7% | 92,2% |
+| `src/components/admin` | 96,4% | 92,2% |
 | `src/pages` | 98,0% | 91,5% |
 | `src/pages/admin` | 93,8% | 80,2% |
 
@@ -97,8 +97,8 @@ Por carpeta:
   errores HTTP traducidos a mensajes y servidor caído.
 - La lógica de negocio del frontend (validaciones, carrito, filtros) está en funciones puras de
   `src/utils`, por eso se prueba de forma aislada y alcanza casi el 100%.
-- Lo que queda sin cubrir son ramas secundarias: el cierre de sesión desde el panel, cambiar el
-  RUN de un usuario al editarlo y algunos casos de redirección del login.
+- Lo que queda sin cubrir son ramas secundarias: cambiar el RUN de un usuario al editarlo y
+  algunos casos de redirección del login.
 - `src/main.jsx` no se incluye porque solo monta la aplicación en el navegador; las rutas y
   proveedores que define `App.jsx` sí se prueban.
 - El backend tiene además sus propias pruebas de integración (JUnit + MockMvc, 13 pruebas) en el
