@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import TarjetaProducto from "../../src/components/TarjetaProducto";
-import { productosIniciales } from "../../src/data/productos";
 import { CLAVES } from "../../src/utils/storage";
+import { productosIniciales } from "../datosPrueba";
 import { leerStorage, limpiarStorage, renderizarConProveedores } from "../helpers";
 
 describe("TarjetaProducto y BotonAgregar", () => {

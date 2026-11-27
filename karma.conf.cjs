@@ -8,6 +8,8 @@
 // con la ruta del ejecutable de Chrome o Chromium.
 // ============================================================
 
+const webpack = require("webpack");
+
 module.exports = function (config) {
     config.set({
         frameworks: ["jasmine", "webpack"],
@@ -24,6 +26,8 @@ module.exports = function (config) {
             mode: "development",
             devtool: "inline-source-map",
             resolve: { extensions: [".js", ".jsx"] },
+            // Vite entrega import.meta.env; en las pruebas se define a mano (la API falsa responde en esta URL)
+            plugins: [new webpack.DefinePlugin({ "import.meta.env.VITE_API_URL": JSON.stringify("http://api.prueba/api/v1") })],
             module: {
                 rules: [
                     // Con "type": "module" Webpack exige la extension en cada import;

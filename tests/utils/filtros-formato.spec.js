@@ -1,9 +1,8 @@
-import { productosIniciales } from "../../src/data/productos";
-import { buscarCupon } from "../../src/data/cupones";
+import { productosIniciales } from "../datosPrueba";
 import { comunasDeRegion } from "../../src/data/regiones";
 import { buscarBlog } from "../../src/data/blogs";
 import { FILTROS_INICIALES, filtrarProductos, obtenerTipos, productosDeCategoria } from "../../src/utils/filtros";
-import { formatearPrecio, normalizar, rutaImagen } from "../../src/utils/formato";
+import { formatearFecha, formatearPrecio, normalizar, rutaImagen } from "../../src/utils/formato";
 
 describe("Filtros del catalogo", () => {
 
@@ -62,10 +61,11 @@ describe("Formato y datos auxiliares", () => {
         expect(normalizar(null)).toBe("");
     });
 
-    it("busca cupones, comunas y blogs", () => {
-        expect(buscarCupon(" xmas2026 ")).toEqual({ codigo: "XMAS2026", descuento: 44 });
-        expect(buscarCupon("FELIZ18")).toBeNull();
-        expect(buscarCupon(undefined)).toBeNull();
+    it("formatea la fecha de una boleta", () => {
+        expect(formatearFecha("2026-11-27T18:30:00")).toBe("27-11-2026, 18:30");
+    });
+
+    it("busca comunas y blogs", () => {
         expect(comunasDeRegion("Región Metropolitana")).toContain("Providencia");
         expect(comunasDeRegion("No existe")).toEqual([]);
         expect(buscarBlog("base-torres-del-paine").titulo).toContain("Torres del Paine");

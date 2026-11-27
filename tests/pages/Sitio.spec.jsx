@@ -43,10 +43,11 @@ describe("Paginas informativas y navegacion", () => {
         expect(leerStorage(CLAVES.mensajes)[0].comentario).toBe("Tienen crampones?");
     });
 
-    it("una ruta que no existe muestra la pagina 404 y vuelve al inicio", () => {
+    it("una ruta que no existe muestra la pagina 404 y vuelve al inicio", async () => {
         renderizarApp("/ruta/que/no/existe");
         fireEvent.click(screen.getByRole("link", { name: "Volver al inicio" }));
         expect(screen.getByRole("heading", { name: "Productos destacados" })).toBeTruthy();
+        await screen.findAllByRole("button", { name: /Agregar al carrito/ });
     });
 
     it("sin sesion el panel redirige al login con aviso", () => {

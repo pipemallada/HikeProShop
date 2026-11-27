@@ -1,31 +1,30 @@
 import { fireEvent, screen, within } from "@testing-library/react";
-import { CLAVES } from "../../src/utils/storage";
-import { ADMIN_INICIAL, VENDEDOR, leerStorage, limpiarStorage, prepararStorage, renderizarApp } from "../helpers";
+import { ADMIN, VENDEDOR, db, limpiarStorage, prepararStorage, renderizarApp } from "../helpers";
 
 function escribir(etiqueta, valor) {
     fireEvent.change(screen.getByLabelText(etiqueta), { target: { value: valor } });
 }
 
-function filaDe(nombre) {
-    return screen.getByText(nombre).closest("tr");
-}
+const filaDe = async nombre => (await screen.findByText(nombre)).closest("tr");
 
 describe("Panel de administracion: CRUD de productos", () => {
 
     beforeEach(() => {
         limpiarStorage();
-        prepararStorage({ usuarios: [ADMIN_INICIAL, VENDEDOR], sesion: ADMIN_INICIAL });
+        prepararStorage({ sesion: ADMIN });
     });
 
-    it("READ: lista los 30 productos con acciones de editar y eliminar", () => {
+    it("READ: lista los 30 productos de la API con ver, editar y eliminar", async () => {
         renderizarApp("/admin/productos");
+        expect(within(await filaDe("Cocinilla Jetboil Flash")).getByTitle("Stock critico")).toBeTruthy();
         expect(document.querySelectorAll("tbody tr").length).toBe(30);
-        expect(within(filaDe("Cocinilla Jetboil Flash")).getByTitle("Stock critico")).toBeTruthy();
         expect(screen.getAllByTitle("Editar producto").length).toBe(30);
+        expect(screen.getAllByTitle("Ver detalle").length).toBe(30);
     });
 
-    it("CREATE: crea un producto con imagen por URL y muestra la vista previa", () => {
+    it("CREATE: crea un producto con imagen por URL y muestra la vista previa", async () => {
         renderizarApp("/admin/productos/nuevo");
+        await screen.findByRole("option", { name: "Equipamiento" });
 
         escribir("Imagen (URL)", "esto no es una url");
         expect(screen.getByText(/Ingresa una URL que empiece con http/)).toBeTruthy();
@@ -44,18 +43,19 @@ describe("Panel de administracion: CRUD de productos", () => {
         expect(screen.getByTestId("vista-previa").querySelector("img").getAttribute("src")).toBe("https://cdn.ejemplo.cl/casco.jpg");
 
         fireEvent.click(screen.getByRole("button", { name: /Guardar producto/ }));
-        expect(screen.getByRole("alert").textContent).toBe("Producto guardado correctamente.");
+        expect(screen.getByRole("button", { name: /Guardando/ }).disabled).toBeTrue();
+        expect(await screen.findByText("Producto guardado correctamente.")).toBeTruthy();
         // El formulario queda limpio para cargar otro
         expect(screen.getByLabelText("Codigo").value).toBe("");
 
-        const guardado = leerStorage(CLAVES.productos).find(p => p.codigo === "EQU008");
-        expect(guardado).toEqual(jasmine.objectContaining({
-            id: 31, imagen: "https://cdn.ejemplo.cl/casco.jpg", categoria: "Equipamiento", tipo: "Casco", stock: 6
+        expect(db.productos.find(p => p.codigo === "EQU008")).toEqual(jasmine.objectContaining({
+            id: 31, imagen: "https://cdn.ejemplo.cl/casco.jpg", categoria: "Equipamiento", tipo: "Casco", stock: 6, stockCritico: 2
         }));
     });
 
-    it("CREATE: no guarda si faltan datos o si el codigo ya existe", () => {
+    it("CREATE: no envia si faltan datos y muestra el 409 si el codigo ya existe", async () => {
         renderizarApp("/admin/productos/nuevo");
+        await screen.findByRole("option", { name: "Calzado" });
         fireEvent.click(screen.getByRole("button", { name: /Guardar producto/ }));
         expect(screen.getByText("El codigo es obligatorio.")).toBeTruthy();
         expect(screen.getByText("Selecciona una categoria.")).toBeTruthy();
@@ -67,13 +67,13 @@ describe("Panel de administracion: CRUD de productos", () => {
         escribir("Categoria", "Calzado");
         escribir("Tipo de producto", "Bota");
         fireEvent.click(screen.getByRole("button", { name: /Guardar producto/ }));
-        expect(screen.getByRole("alert").textContent).toBe("Ya existe un producto con ese codigo.");
-        expect(leerStorage(CLAVES.productos).length).toBe(30);
+        expect(await screen.findByText("Ya existe un producto con ese codigo.")).toBeTruthy();
+        expect(db.productos.length).toBe(30);
     });
 
-    it("UPDATE: edita un producto desde el listado y cambia su imagen", () => {
+    it("UPDATE: edita un producto desde el listado y cambia su imagen", async () => {
         renderizarApp("/admin/productos");
-        fireEvent.click(within(filaDe("Termo Stanley Classic 1 Litro")).getByTitle("Editar producto"));
+        fireEvent.click(within(await filaDe("Termo Stanley Classic 1 Litro")).getByTitle("Editar producto"));
 
         expect(screen.getByLabelText("Producto a editar").value).toBe("21");
         expect(screen.getByLabelText("Nombre").value).toBe("Termo Stanley Classic 1 Litro");
@@ -82,8 +82,8 @@ describe("Panel de administracion: CRUD de productos", () => {
         escribir("Imagen (URL)", "https://cdn.ejemplo.cl/termo.png");
         fireEvent.click(screen.getByRole("button", { name: /Guardar cambios/ }));
 
-        expect(screen.getByRole("alert").textContent).toContain("actualizado correctamente");
-        const termo = leerStorage(CLAVES.productos).find(p => p.id === 21);
+        expect(await screen.findByText(/actualizado correctamente/)).toBeTruthy();
+        const termo = db.productos.find(p => p.id === 21);
         expect(termo.precio).toBe(39990);
         expect(termo.imagen).toBe("https://cdn.ejemplo.cl/termo.png");
 
@@ -92,32 +92,46 @@ describe("Panel de administracion: CRUD de productos", () => {
         expect(screen.getByLabelText("Codigo").value).toBe("CAL001");
     });
 
-    it("DELETE: pide confirmacion (mock de window.confirm) antes de eliminar", () => {
+    it("DELETE: pide confirmacion (mock de window.confirm) antes de eliminar", async () => {
         const confirmar = spyOn(window, "confirm").and.returnValue(false);
         renderizarApp("/admin/productos");
 
-        fireEvent.click(within(filaDe("Sandalia Teva Hurricane XLT2")).getByTitle("Eliminar producto"));
+        fireEvent.click(within(await filaDe("Sandalia Teva Hurricane XLT2")).getByTitle("Eliminar producto"));
         expect(confirmar).toHaveBeenCalledWith('Seguro que quieres eliminar "Sandalia Teva Hurricane XLT2"?');
-        expect(document.querySelectorAll("tbody tr").length).toBe(30);
+        expect(db.productos.length).toBe(30);
 
         confirmar.and.returnValue(true);
-        fireEvent.click(within(filaDe("Sandalia Teva Hurricane XLT2")).getByTitle("Eliminar producto"));
+        fireEvent.click(within(await filaDe("Sandalia Teva Hurricane XLT2")).getByTitle("Eliminar producto"));
+        expect(await screen.findByText(/eliminado/)).toBeTruthy();
         expect(document.querySelectorAll("tbody tr").length).toBe(29);
-        expect(screen.getByRole("alert").textContent).toContain("eliminado");
-        expect(leerStorage(CLAVES.productos).some(p => p.codigo === "CAL007")).toBeFalse();
+        expect(db.productos.some(p => p.codigo === "CAL007")).toBeFalse();
     });
 
-    it("el vendedor solo puede mirar: sin acciones ni acceso a crear", () => {
+    it("muestra el detalle de un producto dentro del panel", async () => {
+        renderizarApp("/admin/productos/23");
+        expect(await screen.findByRole("heading", { name: "Cocinilla Jetboil Flash" })).toBeTruthy();
+        expect(screen.getByText("Producto en stock critico")).toBeTruthy();
+        expect(screen.getByRole("link", { name: "Editar" }).getAttribute("href")).toBe("/admin/productos/editar/23");
+    });
+
+    it("el vendedor solo ve la lista y el detalle: sin editar, eliminar ni crear", async () => {
         prepararStorage({ sesion: VENDEDOR });
         renderizarApp("/admin/productos");
+        await filaDe("Cocinilla Jetboil Flash");
+        expect(screen.getAllByTitle("Ver detalle").length).toBe(30);
         expect(screen.queryByTitle("Editar producto")).toBeNull();
         expect(screen.queryByText("Nuevo producto")).toBeNull();
+
+        fireEvent.click(screen.getAllByTitle("Ver detalle")[0]);
+        expect(await screen.findByText("Detalle del producto.")).toBeTruthy();
+        expect(screen.queryByRole("link", { name: "Editar" })).toBeNull();
     });
 
-    it("el vendedor que intenta entrar a 'nuevo producto' vuelve al inicio del panel", () => {
+    it("el vendedor que intenta entrar a 'nuevo producto' vuelve al inicio del panel", async () => {
         prepararStorage({ sesion: VENDEDOR });
         renderizarApp("/admin/productos/nuevo");
         expect(screen.getByRole("heading", { name: "Panel de administracion" })).toBeTruthy();
         expect(screen.getByText("Tu cuenta no tiene permisos para entrar a esa seccion.")).toBeTruthy();
+        await screen.findByTestId("total-productos");
     });
 });

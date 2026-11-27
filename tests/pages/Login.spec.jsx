@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { CLAVES } from "../../src/utils/storage";
-import { ADMIN_INICIAL, CLIENTE, leerStorage, limpiarStorage, prepararStorage, renderizarApp } from "../helpers";
+import { CLIENTE, db, leerStorage, limpiarStorage, prepararStorage, renderizarApp } from "../helpers";
 
 function escribir(etiqueta, valor) {
     fireEvent.change(screen.getByLabelText(etiqueta), { target: { value: valor } });
@@ -16,41 +16,52 @@ describe("Pagina de Login y Registro", () => {
 
     beforeEach(limpiarStorage);
 
-    it("valida el formulario antes de intentar entrar", () => {
+    it("valida el formulario antes de llamar a la API", () => {
+        const llamadas = spyOn(window, "fetch").and.callThrough();
         renderizarApp("/login");
+        llamadas.calls.reset();
         entrar("alguien@hotmail.com", "12");
         expect(screen.getByText("Solo se aceptan correos @duoc.cl, @profesor.duoc.cl o @gmail.com")).toBeTruthy();
         expect(screen.getByText("La contraseña debe tener entre 4 y 10 caracteres.")).toBeTruthy();
         expect(screen.getByRole("alert").textContent).toContain("Revisa los campos marcados en rojo");
+        expect(llamadas).not.toHaveBeenCalled();
     });
 
-    it("muestra un error con credenciales incorrectas", () => {
+    it("muestra el error que entrega el backend con credenciales incorrectas", async () => {
         renderizarApp("/login");
         entrar("pipemallada@duoc.cl", "otra1");
-        expect(screen.getByRole("alert").textContent).toBe("Correo o contraseña incorrectos. Revisa tus datos.");
+        expect((await screen.findByRole("alert")).textContent).toBe("Correo o contraseña incorrectos. Revisa tus datos.");
     });
 
-    it("el administrador entra al panel con pipemallada@duoc.cl", () => {
+    it("muestra un error si el servidor no responde", async () => {
+        renderizarApp("/login");
+        db.apagado = true;
+        entrar("pipemallada@duoc.cl", "Hike2026");
+        expect((await screen.findByRole("alert")).textContent).toContain("No se pudo conectar con el servidor");
+    });
+
+    it("el administrador entra al panel con pipemallada@duoc.cl", async () => {
         renderizarApp("/login");
         entrar("pipemallada@duoc.cl", "Hike2026");
-        expect(screen.getByRole("heading", { name: "Panel de administracion" })).toBeTruthy();
+        expect(await screen.findByRole("heading", { name: "Panel de administracion" })).toBeTruthy();
         expect(screen.getByTestId("nombre-admin").textContent).toBe("Luis Felipe (Administrador)");
-        expect(screen.getByTestId("total-productos").textContent).toBe("30");
+        expect((await screen.findByTestId("total-productos")).textContent).toBe("30");
         expect(screen.getByTestId("total-criticos").textContent).toBe("3");
+        expect(leerStorage(CLAVES.sesion).usuario.rol).toBe("ADMINISTRADOR");
     });
 
-    it("un cliente vuelve al carrito si venia de pagar", () => {
-        prepararStorage({ usuarios: [ADMIN_INICIAL, CLIENTE], carrito: [{ id: 2, cantidad: 1 }] });
+    it("un cliente vuelve al carrito si venia de pagar", async () => {
+        prepararStorage({ carrito: [{ id: 2, cantidad: 1 }] });
         renderizarApp("/carrito");
-        fireEvent.click(screen.getByRole("button", { name: /PAGAR/ }));
+        fireEvent.click(await screen.findByRole("button", { name: /PAGAR/ }));
         expect(screen.getByText("Debes iniciar sesion para completar tu compra.")).toBeTruthy();
 
-        entrar("camila@gmail.com", "clave1");
-        expect(screen.getByRole("heading", { name: /Mi carrito de compras/ })).toBeTruthy();
+        entrar(CLIENTE.correo, CLIENTE.clave);
+        expect(await screen.findByRole("heading", { name: /Mi carrito de compras/ })).toBeTruthy();
         expect(screen.getByText("Hola, Camila")).toBeTruthy();
     });
 
-    it("registra un cliente nuevo con todas las validaciones", () => {
+    it("registra un cliente nuevo con todas las validaciones", async () => {
         renderizarApp("/login");
         fireEvent.click(screen.getByRole("tab", { name: /Crear cuenta/ }));
 
@@ -75,10 +86,10 @@ describe("Pagina de Login y Registro", () => {
 
         fireEvent.click(screen.getByLabelText(/Acepto los terminos/));
         fireEvent.click(screen.getByRole("button", { name: /Crear mi cuenta/ }));
-        expect(screen.getByRole("alert").textContent).toContain("Cuenta creada correctamente");
+        expect((await screen.findByText(/Cuenta creada correctamente/)).textContent).toContain("Ya puedes iniciar sesion");
 
-        const ana = leerStorage(CLAVES.usuarios).find(u => u.run === "202020208");
-        expect(ana).toEqual(jasmine.objectContaining({ tipo: "Cliente", comuna: "Talca", correo: "ana@gmail.com" }));
+        const ana = db.usuarios.find(u => u.run === "202020208");
+        expect(ana).toEqual(jasmine.objectContaining({ rol: "CLIENTE", comuna: "Talca", correo: "ana@gmail.com", fechaNacimiento: null }));
     });
 
     it("al cambiar la region se reinician las comunas disponibles", () => {

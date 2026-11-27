@@ -1,84 +1,91 @@
 import { act, renderHook } from "@testing-library/react";
 import { ProductosProvider, useProductos } from "../../src/context/ProductosContext";
-import { productosIniciales } from "../../src/data/productos";
-import { CLAVES } from "../../src/utils/storage";
-import { leerStorage, limpiarStorage, prepararStorage } from "../helpers";
+import { ADMIN, CLIENTE, db, limpiarStorage, prepararStorage, esperarQue } from "../helpers";
 
 const DATOS = {
     codigo: "equ008", nombre: "Casco Petzl Boreo", categoria: "Equipamiento", tipo: "Casco",
     descripcion: "Casco de escalada", precio: "79990", stock: "6", stockCritico: "", imagen: "https://ejemplo.com/casco.jpg"
 };
 
-const usarProductos = () => renderHook(() => useProductos(), { wrapper: ProductosProvider });
+async function usarProductos() {
+    const hook = renderHook(() => useProductos(), { wrapper: ProductosProvider });
+    await esperarQue(() => hook.result.current.cargando === false);
+    return hook;
+}
 
-describe("ProductosContext (CRUD)", () => {
+describe("ProductosContext (CRUD contra la API)", () => {
 
-    beforeEach(limpiarStorage);
+    beforeEach(() => {
+        limpiarStorage();
+        prepararStorage({ sesion: ADMIN });
+    });
 
-    it("parte con el catalogo inicial de 30 productos y lo guarda", () => {
-        const { result } = usarProductos();
+    it("carga los 30 productos y las 4 categorias desde la API", async () => {
+        const { result } = await usarProductos();
         expect(result.current.productos.length).toBe(30);
-        expect(leerStorage(CLAVES.productos).length).toBe(30);
-        expect(result.current.obtenerProducto("1").codigo).toBe("CAL001");
+        expect(result.current.categorias.map(c => c.nombre)).toEqual(["Calzado", "Vestuario", "Camping", "Equipamiento"]);
+        // La categoria llega como objeto y se deja como texto para la interfaz
+        expect(result.current.obtenerProducto("1")).toEqual(jasmine.objectContaining({ codigo: "CAL001", categoria: "Calzado", categoriaId: 1 }));
         expect(result.current.obtenerProducto(999)).toBeNull();
     });
 
-    it("usa la lista guardada en localStorage si existe", () => {
-        prepararStorage({ productos: [productosIniciales[0]] });
-        const { result } = usarProductos();
-        expect(result.current.productos.length).toBe(1);
+    it("muestra un error si el backend no responde y puede reintentar", async () => {
+        db.apagado = true;
+        const { result } = await usarProductos();
+        expect(result.current.error).toContain("No se pudo conectar con el servidor");
+
+        db.apagado = false;
+        await act(() => result.current.recargar());
+        expect(result.current.error).toBeNull();
+        expect(result.current.productos.length).toBe(30);
     });
 
-    it("CREATE: agrega un producto con la imagen por URL y un id nuevo", () => {
-        const { result } = usarProductos();
+    it("CREATE: envia el producto con su categoria y lo agrega a la lista", async () => {
+        const { result } = await usarProductos();
 
         let respuesta;
-        act(() => { respuesta = result.current.crearProducto(DATOS); });
+        await act(async () => { respuesta = await result.current.crearProducto(DATOS); });
         expect(respuesta.ok).toBeTrue();
-        expect(respuesta.producto).toEqual(jasmine.objectContaining({
-            id: 31, codigo: "EQU008", precio: 79990, stock: 6, stockCritico: 0, imagen: "https://ejemplo.com/casco.jpg"
+        expect(result.current.obtenerProducto(31)).toEqual(jasmine.objectContaining({
+            codigo: "EQU008", categoria: "Equipamiento", precio: 79990, stock: 6, stockCritico: 0, imagen: "https://ejemplo.com/casco.jpg"
         }));
-        expect(result.current.productos.length).toBe(31);
-        expect(leerStorage(CLAVES.productos)[30].imagen).toBe("https://ejemplo.com/casco.jpg");
 
-        act(() => { respuesta = result.current.crearProducto({ ...DATOS, codigo: "cal001" }); });
+        await act(async () => { respuesta = await result.current.crearProducto({ ...DATOS, codigo: "cal001" }); });
         expect(respuesta.mensaje).toBe("Ya existe un producto con ese codigo.");
     });
 
-    it("UPDATE: edita los datos y no permite repetir el codigo de otro producto", () => {
-        const { result } = usarProductos();
+    it("UPDATE: edita y muestra los errores del backend", async () => {
+        const { result } = await usarProductos();
 
         let respuesta;
-        act(() => { respuesta = result.current.editarProducto(1, { ...DATOS, codigo: "CAL001", precio: "99990" }); });
+        await act(async () => { respuesta = await result.current.editarProducto(1, { ...DATOS, codigo: "CAL001", precio: "99990" }); });
         expect(respuesta.ok).toBeTrue();
         expect(result.current.obtenerProducto(1).precio).toBe(99990);
-        expect(result.current.obtenerProducto(1).id).toBe(1);
 
-        act(() => { respuesta = result.current.editarProducto(1, { ...DATOS, codigo: "CAL002" }); });
+        await act(async () => { respuesta = await result.current.editarProducto(1, { ...DATOS, codigo: "CAL002" }); });
         expect(respuesta.mensaje).toBe("Ya existe otro producto con ese codigo.");
 
-        act(() => { respuesta = result.current.editarProducto(500, DATOS); });
-        expect(respuesta.ok).toBeFalse();
+        await act(async () => { respuesta = await result.current.editarProducto(500, DATOS); });
+        expect(respuesta).toEqual({ ok: false, mensaje: "Producto no encontrado." });
     });
 
-    it("DELETE: elimina y el siguiente id sigue siendo unico", () => {
-        const { result } = usarProductos();
-
-        act(() => { result.current.eliminarProducto(30); });
-        expect(result.current.productos.length).toBe(29);
+    it("DELETE: elimina en el backend y en la lista", async () => {
+        const { result } = await usarProductos();
 
         let respuesta;
-        act(() => { respuesta = result.current.eliminarProducto(30); });
-        expect(respuesta.ok).toBeFalse();
-
-        act(() => { respuesta = result.current.crearProducto(DATOS); });
-        expect(respuesta.producto.id).toBe(30);
+        await act(async () => { respuesta = await result.current.eliminarProducto(30); });
+        expect(respuesta.ok).toBeTrue();
+        expect(result.current.productos.length).toBe(29);
+        expect(db.productos.length).toBe(29);
     });
 
-    it("descuenta stock al registrar una compra sin bajar de 0", () => {
-        const { result } = usarProductos();
-        act(() => result.current.descontarStock([{ id: 1, cantidad: 4 }, { id: 23, cantidad: 9 }]));
-        expect(result.current.obtenerProducto(1).stock).toBe(10);
-        expect(result.current.obtenerProducto(23).stock).toBe(0);
+    it("un cliente recibe 403 si intenta crear productos", async () => {
+        prepararStorage({ sesion: CLIENTE });
+        const { result } = await usarProductos();
+
+        let respuesta;
+        await act(async () => { respuesta = await result.current.crearProducto(DATOS); });
+        expect(respuesta).toEqual({ ok: false, mensaje: "Tu cuenta no tiene permisos para esta accion." });
+        expect(db.productos.length).toBe(30);
     });
 });

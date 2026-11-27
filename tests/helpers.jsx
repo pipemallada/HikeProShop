@@ -2,34 +2,27 @@
 // Utilidades compartidas por las pruebas
 // ============================================================
 
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { FUTURO_ROUTER, Proveedores, RutasApp } from "../src/App";
-import { ADMIN_INICIAL } from "../src/context/AuthContext";
 import { CLAVES } from "../src/utils/storage";
+import { USUARIOS, db, reiniciarApiFalsa, sesionDe } from "./apiFalsa";
 
-export const CLIENTE = {
-    run: "212345679", nombre: "Camila", apellidos: "Rojas Soto", correo: "camila@gmail.com", clave: "clave1",
-    fechaNacimiento: "", tipo: "Cliente", region: "Región de Valparaíso", comuna: "Viña del Mar", direccion: "Calle 1"
-};
+export const ADMIN = USUARIOS.admin;
+export const VENDEDOR = USUARIOS.vendedor;
+export const CLIENTE = USUARIOS.cliente;
+export { db };
 
-export const VENDEDOR = {
-    ...CLIENTE, run: "111111111", nombre: "Victor", correo: "victor@duoc.cl", tipo: "Vendedor"
-};
-
-export { ADMIN_INICIAL };
-
-// Deja localStorage como en un navegador que nunca abrio la tienda
+// Navegador que nunca abrio la tienda y backend (falso) con los datos iniciales
 export function limpiarStorage() {
     window.localStorage.clear();
+    reiniciarApiFalsa();
 }
 
-// Prepara el estado guardado (usuarios, sesion, carrito) antes de renderizar
-export function prepararStorage({ usuarios, sesion, carrito, productos } = {}) {
-    if (usuarios) window.localStorage.setItem(CLAVES.usuarios, JSON.stringify(usuarios));
-    if (sesion) window.localStorage.setItem(CLAVES.usuarioActivo, JSON.stringify(sesion));
+// Prepara lo guardado en el navegador: sesion iniciada (con tokens) y carrito
+export function prepararStorage({ sesion, carrito } = {}) {
+    if (sesion) window.localStorage.setItem(CLAVES.sesion, JSON.stringify(sesionDe(sesion)));
     if (carrito) window.localStorage.setItem(CLAVES.carrito, JSON.stringify(carrito));
-    if (productos) window.localStorage.setItem(CLAVES.productos, JSON.stringify(productos));
 }
 
 // Renderiza la aplicacion completa en una ruta (MemoryRouter en vez de BrowserRouter)
@@ -54,4 +47,12 @@ export function renderizarConProveedores(componente, ruta = "/") {
 
 export function leerStorage(clave) {
     return JSON.parse(window.localStorage.getItem(clave));
+}
+
+// Espera a que una condicion se cumpla (por ejemplo, que la API responda).
+// waitFor reintenta solo si la funcion lanza un error, y expect de Jasmine no lanza
+export function esperarQue(condicion) {
+    return waitFor(() => {
+        if (!condicion()) throw new Error("Todavia no se cumple la condicion");
+    });
 }

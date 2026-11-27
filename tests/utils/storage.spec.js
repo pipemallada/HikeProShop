@@ -22,9 +22,9 @@ describe("Acceso a localStorage", () => {
         spyOn(Storage.prototype, "setItem").and.throwError("cuota llena");
         spyOn(Storage.prototype, "removeItem").and.throwError("bloqueado");
 
-        expect(leer(CLAVES.usuarios, [])).toEqual([]);
-        expect(guardar(CLAVES.usuarios, [])).toBeFalse();
-        expect(() => borrar(CLAVES.usuarios)).not.toThrow();
-        expect(Storage.prototype.setItem).toHaveBeenCalledWith(CLAVES.usuarios, "[]");
+        expect(leer(CLAVES.sesion, [])).toEqual([]);
+        expect(guardar(CLAVES.sesion, [])).toBeFalse();
+        expect(() => borrar(CLAVES.sesion)).not.toThrow();
+        expect(Storage.prototype.setItem).toHaveBeenCalledWith(CLAVES.sesion, "[]");
     });
 });
