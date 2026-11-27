@@ -19,9 +19,12 @@ import AdminInicio from "./pages/admin/AdminInicio";
 import AdminProductos from "./pages/admin/AdminProductos";
 import AdminProductoNuevo from "./pages/admin/AdminProductoNuevo";
 import AdminProductoEditar from "./pages/admin/AdminProductoEditar";
+import AdminProductoDetalle from "./pages/admin/AdminProductoDetalle";
 import AdminUsuarios from "./pages/admin/AdminUsuarios";
 import AdminUsuarioNuevo from "./pages/admin/AdminUsuarioNuevo";
 import AdminUsuarioEditar from "./pages/admin/AdminUsuarioEditar";
+import AdminBoletas from "./pages/admin/AdminBoletas";
+import AdminBoletaDetalle from "./pages/admin/AdminBoletaDetalle";
 
 // Opciones de React Router v7 activadas desde ya (evita avisos en consola)
 export const FUTURO_ROUTER = { v7_startTransition: true, v7_relativeSplatPath: true };
@@ -61,14 +64,17 @@ export function RutasApp() {
                 <Route path="*" element={<NoEncontrado />} />
             </Route>
 
-            {/* Panel de administracion: Administrador y Vendedor */}
+            {/* Panel: Administrador y Vendedor. El Vendedor solo ve productos y boletas */}
             <Route path="admin" element={<RutaProtegida roles={PERSONAL}><AdminLayout /></RutaProtegida>}>
                 <Route index element={<AdminInicio />} />
                 <Route path="productos" element={<AdminProductos />} />
                 <Route path="productos/nuevo" element={soloAdmin(<AdminProductoNuevo />)} />
                 <Route path="productos/editar" element={soloAdmin(<AdminProductoEditar />)} />
                 <Route path="productos/editar/:id" element={soloAdmin(<AdminProductoEditar />)} />
-                <Route path="usuarios" element={<AdminUsuarios />} />
+                <Route path="productos/:id" element={<AdminProductoDetalle />} />
+                <Route path="boletas" element={<AdminBoletas />} />
+                <Route path="boletas/:id" element={<AdminBoletaDetalle />} />
+                <Route path="usuarios" element={soloAdmin(<AdminUsuarios />)} />
                 <Route path="usuarios/nuevo" element={soloAdmin(<AdminUsuarioNuevo />)} />
                 <Route path="usuarios/editar" element={soloAdmin(<AdminUsuarioEditar />)} />
                 <Route path="usuarios/editar/:run" element={soloAdmin(<AdminUsuarioEditar />)} />

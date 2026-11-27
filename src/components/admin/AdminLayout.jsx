@@ -3,13 +3,14 @@ import { useAuth } from "../../context/AuthContext";
 import Footer from "../layout/Footer";
 import AvisoRuta from "../layout/AvisoRuta";
 
-// soloAdmin: el Vendedor solo puede mirar, no ve las opciones de crear/editar
+// soloAdmin: el Vendedor no ve esas opciones (solo productos y boletas)
 const MENU = [
     { ruta: "/admin", icono: "bi-speedometer2", texto: "Inicio", fin: true },
     { ruta: "/admin/productos", icono: "bi-box-seam", texto: "Listado de productos", fin: true },
     { ruta: "/admin/productos/nuevo", icono: "bi-plus-square", texto: "Nuevo producto", soloAdmin: true },
     { ruta: "/admin/productos/editar", icono: "bi-pencil-square", texto: "Editar producto", soloAdmin: true },
-    { ruta: "/admin/usuarios", icono: "bi-people", texto: "Listado de usuarios", fin: true },
+    { ruta: "/admin/boletas", icono: "bi-receipt", texto: "Boletas" },
+    { ruta: "/admin/usuarios", icono: "bi-people", texto: "Listado de usuarios", fin: true, soloAdmin: true },
     { ruta: "/admin/usuarios/nuevo", icono: "bi-person-plus", texto: "Nuevo usuario", soloAdmin: true },
     { ruta: "/admin/usuarios/editar", icono: "bi-pencil-square", texto: "Editar usuario", soloAdmin: true }
 ];

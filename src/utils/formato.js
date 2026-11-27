@@ -26,3 +26,10 @@ export function normalizar(texto) {
         .toLowerCase()
         .trim();
 }
+
+// "2026-11-27T18:30:00" -> "27-11-2026, 18:30"
+export function formatearFecha(fecha) {
+    return new Date(fecha).toLocaleString("es-CL", {
+        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    });
+}
