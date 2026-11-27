@@ -1,15 +1,14 @@
 // ============================================================
 // HikeShop - Acceso a localStorage
-// Todo el estado que debe sobrevivir a una recarga (usuarios, sesion,
-// productos, carrito y cupon) se guarda con estas funciones.
+// Lo que debe sobrevivir a una recarga en este navegador (sesion,
+// carrito y cupon) se guarda con estas funciones. Los productos, usuarios
+// y boletas viven en el backend.
 // Si localStorage falla (modo privado, datos corruptos) se usa el valor
 // por defecto y la tienda sigue funcionando.
 // ============================================================
 
 export const CLAVES = {
-    usuarios: "USUARIOS_HIKESHOP",
-    usuarioActivo: "USUARIO_ACTIVO",
-    productos: "PRODUCTOS_HIKESHOP",
+    sesion: "SESION_HIKESHOP",
     carrito: "CARRITO_HIKESHOP",
     cupon: "CUPON_HIKESHOP",
     mensajes: "MENSAJES_HIKESHOP"
