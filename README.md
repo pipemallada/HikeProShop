@@ -7,6 +7,7 @@ vienen de la API REST, el login usa **JWT** y cada rol ve solo lo que le corresp
 Desarrollado por **Luis Felipe Mallada** — DSY1104 Desarrollo Fullstack II.
 
 - Backend (API REST): https://github.com/pipemallada/HikeProShopBackend
+- **Tienda publicada (AWS EC2):** http://54.156.24.65
 
 ### Documentos de la entrega
 
