@@ -10,11 +10,11 @@ describe("TarjetaProducto y BotonAgregar", () => {
 
     it("muestra nombre, categoria, tipo, precio y enlace al detalle", () => {
         renderizarConProveedores(<TarjetaProducto producto={productosIniciales[0]} />);
-        expect(screen.getByRole("heading", { name: "Zapatilla Salomon X Ultra 4 GTX" })).toBeTruthy();
+        expect(screen.getByRole("heading", { name: "Zapatilla Salomon X Ultra 5 GTX" })).toBeTruthy();
         expect(screen.getByText("Calzado")).toBeTruthy();
         expect(screen.getByText("Zapatilla de Trekking")).toBeTruthy();
         expect(screen.getByText("$159.990")).toBeTruthy();
-        expect(screen.getByLabelText("Ver Zapatilla Salomon X Ultra 4 GTX").getAttribute("href")).toBe("/producto/1");
+        expect(screen.getByLabelText("Ver Zapatilla Salomon X Ultra 5 GTX").getAttribute("href")).toBe("/producto/1");
     });
 
     it("agrega al carrito, muestra 'Agregado' y vuelve al texto original despues de 2 segundos", () => {

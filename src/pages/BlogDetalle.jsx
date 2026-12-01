@@ -32,9 +32,14 @@ export default function BlogDetalle() {
             <span className="badge badge-hike mb-2">{blog.etiqueta}</span>
             <h1 className="fw-bold">{blog.titulo}</h1>
 
-            <div className="caja-imagen-blog caja-imagen-blog-grande my-4">
+            <div className="caja-imagen-blog caja-imagen-blog-grande mt-4 mb-2">
                 <ImagenProducto src={blog.imagen} alt={blog.titulo} />
             </div>
+            {blog.credito && (
+                <p className="small text-muted mb-4">
+                    Foto: <a href={blog.credito.url} target="_blank" rel="noreferrer">{blog.credito.texto}</a>
+                </p>
+            )}
 
             {blog.bloques.map((bloque, indice) => <Bloque key={indice} bloque={bloque} />)}
 

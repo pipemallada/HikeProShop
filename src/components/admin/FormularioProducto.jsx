@@ -75,7 +75,7 @@ export default function FormularioProducto({ inicial = PRODUCTO_VACIO, onGuardar
                 <CampoFormulario {...props("codigo")} etiqueta="Codigo" nota="(obligatorio, min 3)" className="col-12 col-md-4"
                     placeholder="Ej: CAL001" />
                 <CampoFormulario {...props("nombre")} etiqueta="Nombre" nota="(obligatorio, max 100)" className="col-12 col-md-8"
-                    maxLength={100} placeholder="Ej: Zapatilla Salomon X Ultra 4 GTX" />
+                    maxLength={100} placeholder="Ej: Zapatilla Salomon X Ultra 5 GTX" />
                 <CampoFormulario {...props("descripcion")} como="textarea" etiqueta="Descripcion" nota="(opcional, max 500)"
                     className="col-12" rows={3} maxLength={500} />
                 <CampoFormulario {...props("precio")} etiqueta="Precio" nota="(obligatorio, 0 = FREE)" className="col-12 col-md-4"

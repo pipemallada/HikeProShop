@@ -61,7 +61,7 @@ Reportes generados en `coverage/`:
 | `pages/AdminProductos.spec.jsx` | 8 | CRUD completo desde el panel, vista previa de imagen, 409 por código repetido, detalle en el panel, permisos del vendedor. |
 | `pages/AdminUsuarios.spec.jsx` | 6 | Listar con estado, crear, editar (contraseña opcional, desactivar), rechazo del backend al quitarse el rol, eliminar, vendedor sin acceso. |
 | `pages/AdminBoletas.spec.jsx` | 5 | Lista y detalle de boletas para el vendedor, contador del inicio, boleta inexistente, salir desde el panel, cliente sin acceso. |
-| `pages/Sitio.spec.jsx` | 6 | Nosotros, blogs, contacto, página 404 y acceso al panel sin sesión. |
+| `pages/Sitio.spec.jsx` | 6 | Nosotros, blogs (con el crédito de su foto), contacto, página 404 y acceso al panel sin sesión. |
 
 ## 4. Resultados
 
@@ -70,7 +70,7 @@ Reportes generados en `coverage/`:
 | Métrica | Cobertura | Detalle |
 | --- | --- | --- |
 | Sentencias | **97,90%** | 933 / 953 |
-| Ramas | **92,86%** | 625 / 673 |
+| Ramas | **92,74%** | 626 / 675 |
 | Funciones | **98,63%** | 288 / 292 |
 | Líneas | **98,54%** | 745 / 756 |
 
@@ -86,7 +86,7 @@ Por carpeta:
 | `src/components` | 100% | 98,0% |
 | `src/components/layout` | 100% | 100% |
 | `src/components/admin` | 96,4% | 92,2% |
-| `src/pages` | 98,0% | 91,5% |
+| `src/pages` | 98,0% | 91,7% |
 | `src/pages/admin` | 93,8% | 80,2% |
 
 ## 5. Análisis

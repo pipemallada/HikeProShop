@@ -20,6 +20,8 @@ describe("Paginas informativas y navegacion", () => {
         expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Como subir a la Base de las Torres del Paine");
         expect(screen.getByText("La ruta paso a paso")).toBeTruthy();
         expect(document.querySelectorAll("ol li").length).toBe(3);
+        // La foto es de Wikimedia Commons: se muestra su autor y licencia
+        expect(screen.getByRole("link", { name: /AndrewDeAngelo, CC BY-SA 4.0/ }).getAttribute("href")).toContain("commons.wikimedia.org");
     });
 
     it("un blog inexistente muestra la pagina 404", () => {

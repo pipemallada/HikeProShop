@@ -104,7 +104,7 @@ describe("CarritoContext", () => {
 
         let respuesta;
         await act(async () => { respuesta = await result.current.carrito.finalizarCompra(); });
-        expect(respuesta).toEqual({ ok: false, mensaje: "Solo quedan 1 unidades de Zapatilla Salomon X Ultra 4 GTX." });
+        expect(respuesta).toEqual({ ok: false, mensaje: "Solo quedan 1 unidades de Zapatilla Salomon X Ultra 5 GTX." });
         expect(result.current.carrito.items).toEqual([{ id: 1, cantidad: 2 }]);
     });
 

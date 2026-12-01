@@ -10,14 +10,14 @@ export const productosIniciales = [
     {
         id: 1,
         codigo: "CAL001",
-        nombre: "Zapatilla Salomon X Ultra 4 GTX",
+        nombre: "Zapatilla Salomon X Ultra 5 GTX",
         categoria: "Calzado",
         tipo: "Zapatilla de Trekking",
         descripcion: "Zapatilla de trekking liviana con membrana Gore-Tex impermeable y suela Contagrip que agarra bien en roca y tierra suelta. Ideal para salidas de dia y travesias cortas.",
         precio: 159990,
         stock: 14,
         stockCritico: 4,
-        imagen: ""
+        imagen: "img/productos/CAL001.jpg"
     },
     {
         id: 2,
@@ -29,7 +29,7 @@ export const productosIniciales = [
         precio: 119990,
         stock: 18,
         stockCritico: 5,
-        imagen: ""
+        imagen: "img/productos/CAL002.jpg"
     },
     {
         id: 3,
@@ -41,19 +41,19 @@ export const productosIniciales = [
         precio: 149990,
         stock: 9,
         stockCritico: 3,
-        imagen: ""
+        imagen: "img/productos/CAL003.jpg"
     },
     {
         id: 4,
         codigo: "CAL004",
-        nombre: "Bota Lowa Renegade GTX Mid",
+        nombre: "Bota Lowa Renegade EVO GTX Mid",
         categoria: "Calzado",
         tipo: "Bota de Trekking",
         descripcion: "Bota de caña media con Gore-Tex, gran soporte de tobillo y suela Vibram. Pensada para travesias de varios dias cargando mochila.",
         precio: 219990,
         stock: 7,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/CAL004.jpg"
     },
     {
         id: 5,
@@ -65,7 +65,7 @@ export const productosIniciales = [
         precio: 469990,
         stock: 2,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/CAL005.jpg"
     },
     {
         id: 6,
@@ -77,7 +77,7 @@ export const productosIniciales = [
         precio: 89990,
         stock: 16,
         stockCritico: 4,
-        imagen: ""
+        imagen: "img/productos/CAL006.jpg"
     },
     {
         id: 7,
@@ -89,33 +89,33 @@ export const productosIniciales = [
         precio: 54990,
         stock: 20,
         stockCritico: 5,
-        imagen: ""
+        imagen: "img/productos/CAL007.jpg"
     },
 
     // ---------- VESTUARIO ----------
     {
         id: 8,
         codigo: "VES001",
-        nombre: "Pantalon Columbia Silver Ridge Convertible",
+        nombre: "Pantalon Columbia Silver Ridge Utility Convertible",
         categoria: "Vestuario",
         tipo: "Pantalon",
         descripcion: "Pantalon desmontable que se convierte en short, de secado rapido y con proteccion solar UPF 50. Muy practico para los dias de calor en el cerro.",
         precio: 54990,
         stock: 22,
         stockCritico: 6,
-        imagen: ""
+        imagen: "img/productos/VES001.jpg"
     },
     {
         id: 9,
         codigo: "VES002",
-        nombre: "Pantalon The North Face Exploration",
+        nombre: "Pantalon The North Face Basin Convertible",
         categoria: "Vestuario",
         tipo: "Pantalon",
         descripcion: "Pantalon de trekking elasticado y resistente a la abrasion, con tratamiento repelente al agua y bolsillos con cierre.",
         precio: 69990,
         stock: 15,
         stockCritico: 4,
-        imagen: ""
+        imagen: "img/productos/VES002.jpg"
     },
     {
         id: 10,
@@ -127,31 +127,31 @@ export const productosIniciales = [
         precio: 159990,
         stock: 10,
         stockCritico: 3,
-        imagen: ""
+        imagen: "img/productos/VES003.jpg"
     },
     {
         id: 11,
         codigo: "VES004",
-        nombre: "Chaqueta The North Face ThermoBall Eco",
+        nombre: "Chaqueta The North Face ThermoBall",
         categoria: "Vestuario",
         tipo: "Chaqueta Aislante",
         descripcion: "Chaqueta con aislamiento sintetico que abriga incluso humeda. Liviana y compresible, cabe en un bolsillo de la mochila.",
         precio: 179990,
         stock: 8,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/VES004.jpg"
     },
     {
         id: 12,
         codigo: "VES005",
-        nombre: "Chaqueta Polar Lippi Therm-Pro",
+        nombre: "Polar Lippi Paicavi Therm-Pro",
         categoria: "Vestuario",
         tipo: "Polar",
         descripcion: "Polar de abrigo intermedio, suave y transpirable. Funciona como segunda capa en la montaña o como chaqueta liviana en la ciudad.",
         precio: 49990,
         stock: 19,
         stockCritico: 5,
-        imagen: ""
+        imagen: "img/productos/VES005.jpg"
     },
     {
         id: 13,
@@ -163,7 +163,7 @@ export const productosIniciales = [
         precio: 79990,
         stock: 12,
         stockCritico: 3,
-        imagen: ""
+        imagen: "img/productos/VES006.jpg"
     },
     {
         id: 14,
@@ -175,7 +175,7 @@ export const productosIniciales = [
         precio: 24990,
         stock: 40,
         stockCritico: 10,
-        imagen: ""
+        imagen: "img/productos/VES007.jpg"
     },
     {
         id: 15,
@@ -187,21 +187,21 @@ export const productosIniciales = [
         precio: 34990,
         stock: 3,
         stockCritico: 3,
-        imagen: ""
+        imagen: "img/productos/VES008.jpg"
     },
 
     // ---------- CAMPING ----------
     {
         id: 16,
         codigo: "CAM001",
-        nombre: "Carpa MSR Hubba Hubba 2",
+        nombre: "Carpa MSR Hubba Hubba LT 2",
         categoria: "Camping",
         tipo: "Carpa",
         descripcion: "Carpa ultraliviana para dos personas, de doble pared y montaje rapido. Dos puertas y dos absides para guardar mochilas y botas.",
         precio: 449990,
         stock: 4,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/CAM001.jpg"
     },
     {
         id: 17,
@@ -213,19 +213,19 @@ export const productosIniciales = [
         precio: 99990,
         stock: 11,
         stockCritico: 3,
-        imagen: ""
+        imagen: "img/productos/CAM002.jpg"
     },
     {
         id: 18,
         codigo: "CAM003",
-        nombre: "Carpa Naturehike Cloud Up 2",
+        nombre: "Carpa Naturehike Cloud Up UL 2",
         categoria: "Camping",
         tipo: "Carpa",
         descripcion: "Carpa liviana para dos personas con muy buena relacion entre precio y peso. Buena opcion para tus primeras travesias.",
         precio: 139990,
         stock: 6,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/CAM003.jpg"
     },
     {
         id: 19,
@@ -237,7 +237,7 @@ export const productosIniciales = [
         precio: 129990,
         stock: 9,
         stockCritico: 3,
-        imagen: ""
+        imagen: "img/productos/CAM004.jpg"
     },
     {
         id: 20,
@@ -249,7 +249,7 @@ export const productosIniciales = [
         precio: 219990,
         stock: 5,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/CAM005.jpg"
     },
     {
         id: 21,
@@ -261,7 +261,7 @@ export const productosIniciales = [
         precio: 44990,
         stock: 25,
         stockCritico: 6,
-        imagen: ""
+        imagen: "img/productos/CAM006.jpg"
     },
     {
         id: 22,
@@ -273,7 +273,7 @@ export const productosIniciales = [
         precio: 49990,
         stock: 18,
         stockCritico: 5,
-        imagen: ""
+        imagen: "img/productos/CAM007.jpg"
     },
     {
         id: 23,
@@ -285,21 +285,21 @@ export const productosIniciales = [
         precio: 139990,
         stock: 1,
         stockCritico: 1,
-        imagen: ""
+        imagen: "img/productos/CAM008.jpg"
     },
 
     // ---------- EQUIPAMIENTO ----------
     {
         id: 24,
         codigo: "EQU001",
-        nombre: "Mochila Osprey Atmos AG 65",
+        nombre: "Mochila Osprey Atmos AG LT 65",
         categoria: "Equipamiento",
         tipo: "Mochila",
         descripcion: "Mochila de travesia de 65 litros con espaldar ventilado Anti-Gravity, cinturon ajustable y multiples accesos. Para rutas de varios dias.",
         precio: 299990,
         stock: 6,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/EQU001.jpg"
     },
     {
         id: 25,
@@ -311,7 +311,7 @@ export const productosIniciales = [
         precio: 229990,
         stock: 8,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/EQU002.jpg"
     },
     {
         id: 26,
@@ -323,19 +323,19 @@ export const productosIniciales = [
         precio: 99990,
         stock: 14,
         stockCritico: 4,
-        imagen: ""
+        imagen: "img/productos/EQU003.jpg"
     },
     {
         id: 27,
         codigo: "EQU004",
-        nombre: "Bastones Black Diamond Trail Ergo Cork",
+        nombre: "Bastones Black Diamond Trail Cork",
         categoria: "Equipamiento",
         tipo: "Bastones",
         descripcion: "Par de bastones telescopicos de aluminio con mangos de corcho. Reducen el impacto en las rodillas en las bajadas largas.",
         precio: 89990,
         stock: 12,
         stockCritico: 3,
-        imagen: ""
+        imagen: "img/productos/EQU004.jpg"
     },
     {
         id: 28,
@@ -347,7 +347,7 @@ export const productosIniciales = [
         precio: 159990,
         stock: 5,
         stockCritico: 2,
-        imagen: ""
+        imagen: "img/productos/EQU005.jpg"
     },
     {
         id: 29,
@@ -359,7 +359,7 @@ export const productosIniciales = [
         precio: 69990,
         stock: 20,
         stockCritico: 5,
-        imagen: ""
+        imagen: "img/productos/EQU006.jpg"
     },
     {
         id: 30,
@@ -371,7 +371,7 @@ export const productosIniciales = [
         precio: 39990,
         stock: 17,
         stockCritico: 4,
-        imagen: ""
+        imagen: "img/productos/EQU007.jpg"
     }
 
 ];

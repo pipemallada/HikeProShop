@@ -105,6 +105,14 @@ Si Karma no encuentra Chrome, define la variable `CHROME_BIN` con la ruta del ej
 - **Cupones:** `MALADA33` (33%), `BLACKFRIDAY` (50%) y `XMAS2026` (44%).
 - Correos aceptados: `@duoc.cl`, `@profesor.duoc.cl` y `@gmail.com`. Contraseña de 4 a 10 caracteres.
 
+## Imágenes
+
+- **Productos:** foto oficial de cada producto (tomada del sitio de la marca o de su tienda), guardada en
+  `public/img/productos/<CODIGO>.jpg`. Se usan solo con fines académicos.
+- **Blogs:** fotos reales de Cerro La Campana y Torres del Paine de Wikimedia Commons (licencia CC BY-SA 4.0).
+  Cada entrada muestra el autor y la licencia, como exige esa licencia.
+- Para cambiar la foto de un producto: en el panel, **Editar producto → Imagen (URL)**, o reemplazar el archivo.
+
 ## Pruebas
 
 **127 pruebas** en 22 archivos con **97,9%** de cobertura. Usan una **API falsa** (`tests/apiFalsa.js`) que
